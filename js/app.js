@@ -1,12 +1,12 @@
 // Tu cuenta regresiva: nombre → decorar → plataforma → vuelo con el dedo → estallido → video.
-import { limitar, lienzo, testigo, alBorrarse } from "./base.js?v=5";
-import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE, DURA } from "./config.js?v=5";
-import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=5";
-import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=5";
-import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=5";
-import { sonido, pista } from "./sonido.js?v=5";
-import { hacerVideo } from "./video.js?v=5";
-import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=5";
+import { limitar, lienzo, testigo, alBorrarse } from "./base.js?v=6";
+import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE, DURA } from "./config.js?v=6";
+import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=6";
+import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=6";
+import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=6";
+import { sonido, pista } from "./sonido.js?v=6";
+import { hacerVideo } from "./video.js?v=6";
+import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=6";
 
 const $ = (s) => document.querySelector(s), body = document.body, tela = $("#lienzo"), c = tela.getContext("2d", { alpha: false });
 const nuevo = (t, p = {}, ...h) => { const n = Object.assign(document.createElement(t), p); n.append(...h); return n; };

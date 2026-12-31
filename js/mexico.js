@@ -1,5 +1,5 @@
 // La noche de fin de año: calle, azoteas, ciudad, humo y nubes. Cada pieza se pinta una vez y luego solo se mueve.
-import { TAU, azar, lienzo, claro, oscuro, mezclaColor, alfa, mezclar } from "./base.js?v=5";
+import { TAU, azar, lienzo, claro, oscuro, mezclaColor, alfa, mezclar } from "./base.js?v=6";
 const NOCHE = "#0a0d22", nocturno = (col, k = 0.62) => mezclaColor(col, NOCHE, k);
 const caja = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
 const resplandor = (c, x, y, r, col, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, alfa(col, a)); g.addColorStop(0.4, alfa(col, a * 0.35)); g.addColorStop(1, alfa(col, 0)); c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); };

@@ -1,7 +1,7 @@
 // Arma el video: repite el lanzamiento (con las mismas vueltas) y le pone el sonido.
-import { limitar, lienzo, testigo } from "./base.js?v=5";
-import { DURA } from "./config.js?v=5";
-import { pista, HZ } from "./sonido.js?v=5";
+import { limitar, lienzo, testigo } from "./base.js?v=6";
+import { DURA } from "./config.js?v=6";
+import { pista, HZ } from "./sonido.js?v=6";
 const W = 720, H = 1280, CPS = 30, BITS = 5_000_000;
 
 // Reparte el trabajo: arma cuadros unos milisegundos y suelta la pantalla para que las luces se sigan moviendo.
