@@ -1,12 +1,12 @@
 // Tu cuenta regresiva: nombre → decorar → plataforma → vuelo con el dedo → estallido → video.
-import { limitar, lienzo, testigo, alBorrarse } from "./base.js?v=6";
-import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE, DURA } from "./config.js?v=6";
-import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=6";
-import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=6";
-import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=6";
-import { sonido, pista } from "./sonido.js?v=6";
-import { hacerVideo } from "./video.js?v=6";
-import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=6";
+import { limitar, lienzo, testigo, alBorrarse, ponerFirme } from "./base.js?v=7";
+import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE, DURA } from "./config.js?v=7";
+import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=7";
+import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=7";
+import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=7";
+import { sonido, pista } from "./sonido.js?v=7";
+import { hacerVideo } from "./video.js?v=7";
+import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=7";
 
 const $ = (s) => document.querySelector(s), body = document.body, tela = $("#lienzo"), c = tela.getContext("2d", { alpha: false });
 const nuevo = (t, p = {}, ...h) => { const n = Object.assign(document.createElement(t), p); n.append(...h); return n; };
@@ -70,14 +70,14 @@ function verHoja(id) { hoja = id; HOJAS.forEach(([k]) => { const si = k === id; 
 function sorpresa() { diseno = revisar({ figura: alAzar(FIGURAS).id, adorno: alAzar(ADORNOS)[0], colores: alAzar(TEMAS)[1], fuego: alAzar(FUEGOS)[1], energia: alAzar(NEON), luces: alAzar(LUCES)[1], letra: { tipo: alAzar(TIPOS).id, metal: Math.floor(Math.random() * METALES.length), brillo: alAzar(BRILLOS) } }); diseno = structuredClone(diseno); cambio(); cargar(diseno.letra.tipo).then(() => { vuelo.kLetras = ""; refrescar(); }); }
 
 // Si el celular borró los dibujos guardados, los vuelve a hacer. Al regresar a la página los hace siempre, y revisa otra vez al ratito.
-let repuestos = 0, siguen = testigo(), relojRepuesto = 0;
-function reponer() { clearTimeout(relojRepuesto); if (document.hidden) return; repuestos++; vuelo.repintar(modo !== "inicio" && modo !== "taller"); siguen = testigo(); pintores.forEach((f) => f()); }
-alBorrarse(() => { clearTimeout(relojRepuesto); relojRepuesto = setTimeout(reponer, 150); });
-const revisarDibujos = () => { if (!document.hidden && !siguen()) reponer(); };
+let repuestos = 0, recuperados = 0, revisado = 0, siguen = testigo(), relojRepuesto = 0;
+function reponer() { clearTimeout(relojRepuesto); if (document.hidden) return; repuestos++; if (!siguen() || !vuelo.sano()) { ponerFirme(); recuperados++; } vuelo.repintar(modo !== "inicio" && modo !== "taller"); siguen = testigo(); pintores.forEach((f) => f()); }
+alBorrarse(() => { clearTimeout(relojRepuesto); ponerFirme(); relojRepuesto = setTimeout(reponer, 150); });
+const revisarDibujos = () => { if (recuperados < 9 && !document.hidden && (!siguen() || !vuelo.sano())) reponer(); };
 
 // ——— Vuelo ———
 let juego = null; // { t, ruta, dedo, x0, id, soltado }
-function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.d = diseno; vuelo.nombre = mostrado(); vuelo.texto = texto; vuelo.semilla = Math.floor(Math.random() * 1e9); vuelo.repintar(true); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
+function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.d = diseno; vuelo.nombre = mostrado(); vuelo.texto = texto; vuelo.semilla = Math.floor(Math.random() * 1e9); vuelo.repintar(true, true); siguen = testigo(); if (!vuelo.sano()) { ponerFirme(); recuperados++; vuelo.repintar(true, true); } ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
 function invitar() { // si el sonido todavía viene en camino, lo dice; igual se puede lanzar
   const yo = vuelta, di = () => pistaTexto("Deja el dedo para encenderlo", "Sin soltar, muévelo a los lados para girarlo"); if (sonido.hechos.lanzamiento) return di();
   pistaTexto("Preparando el sonido…"); Promise.race([pista("lanzamiento").then((b) => { sonido.hechos.lanzamiento = b; }), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {}).then(() => yo === vuelta && modo === "rampa" && di());
@@ -85,7 +85,7 @@ function invitar() { // si el sonido todavía viene en camino, lo dice; igual se
 function pistaTexto(a, b = "") { const p = $("#pista"); p.replaceChildren(a); if (b) p.append(nuevo("small", { textContent: b })); p.style.opacity = a ? 1 : 0; }
 let vela = null; async function pantallaPrendida() { try { if (!vela || vela.released) vela = await navigator.wakeLock?.request("screen"); } catch { vela = null; } }
 function encender(x, id) {
-  if (modo !== "rampa") return; sonido.despertar(); vuelta++; juego = { ini: performance.now(), t: 0, ruta: new Ruta(), dedo: 0, x0: x, id, dichos: 0 }; vuelo.ruta = juego.ruta; ponerModo("vuelo"); pistaTexto("¡No lo sueltes!"); sonido.tocar("lanzamiento"); navigator.vibrate?.([30, 40, 40, 30, 60, 20, 90]); pantallaPrendida();
+  if (modo !== "rampa") return; revisarDibujos(); sonido.despertar(); vuelta++; juego = { ini: performance.now(), t: 0, ruta: new Ruta(), dedo: 0, x0: x, id, dichos: 0 }; vuelo.ruta = juego.ruta; ponerModo("vuelo"); pistaTexto("¡No lo sueltes!"); sonido.tocar("lanzamiento"); navigator.vibrate?.([30, 40, 40, 30, 60, 20, 90]); pantallaPrendida();
 }
 const mover = (x) => { if (juego) juego.dedo = limitar((x - juego.x0) / (tela.clientWidth * 0.26), -1, 1); };
 function soltar() {
@@ -108,6 +108,7 @@ let antes = 0, lento = 16;
 function cuidar(ms) { if (ms > 250) return; lento += (ms - lento) * 0.05; if (lento > 27 && vuelo.q > 0.45) { vuelo.q -= 0.08; lento = 20; } } // si el celular se atora, menos chispas (el video siempre lleva todas)
 function cuadro(ya) {
   requestAnimationFrame(cuadro); if (modo === "final" || document.hidden) return; const t = ya / 1000; if (modo === "inicio" && ya - antes < 30) return; cuidar(ya - antes); antes = ya;
+  if (ya - revisado > (modo === "vuelo" ? 700 : 1500)) { revisado = ya; revisarDibujos(); } // un vistazo: si falta el cohete, lo vuelve a pintar
   c.setTransform(escala, 0, 0, tela.height / alto, 0, 0);
   if (modo === "inicio") vuelo.taller(c, t, alto * 0.62); else if (modo === "taller") vuelo.taller(c, t, libre, hoja); else if (modo === "rampa") vuelo.rampa(c, t);
   else if (modo === "ceba") vuelo.cebar(c, juego.t, (performance.now() - juego.ceba) / 1000);
@@ -161,12 +162,13 @@ addEventListener("resize", medir); new ResizeObserver(medir).observe($("#panel")
 // ——— Ajustes: la versión sale de la dirección con que index.html pidió este archivo ———
 const VERSION = +new URL(import.meta.url).searchParams.get("v");
 async function verAjustes() {
-  const d = $("#ajustes"), nota = $("#hay-nueva"), b = $("#actualizar"); $("#version").textContent = `Versión ${VERSION}`; nota.textContent = "Revisando si hay una más nueva…"; b.hidden = true; b.disabled = false; if (!d.open) d.showModal();
+  const d = $("#ajustes"), nota = $("#hay-nueva"), b = $("#actualizar"); $("#version").textContent = `Versión ${VERSION}${recuperados ? ` · dibujos recuperados: ${recuperados}` : ""}`; nota.textContent = "Revisando si hay una más nueva…"; b.hidden = true; b.disabled = false; if (!d.open) d.showModal();
   try { if (navigator.onLine === false) throw 0; const r = await fetch("./index.html", { cache: "no-store" }), ultima = +/app\.js\?v=(\d+)/.exec(await r.text())[1]; b.hidden = ultima <= VERSION; nota.textContent = b.hidden ? "Tienes la más nueva." : `Ya salió la versión ${ultima}. Tu cohete y tu video se quedan guardados.`; }
   catch { nota.textContent = "No pude revisar si hay una más nueva. Checa tu internet."; }
 }
 async function actualizar() { $("#actualizar").disabled = true; $("#hay-nueva").textContent = "Actualizando…"; try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {} try { await fetch("./", { cache: "reload" }); } catch {} location.reload(); } // no borra nada guardado
 document.querySelectorAll("[data-ajustes]").forEach((b) => { b.onclick = verAjustes; }); $("#actualizar").onclick = actualizar; $("#ajustes-cerrar").onclick = () => $("#ajustes").close(); $("#ajustes").onclick = (e) => { if (e.target === $("#ajustes")) $("#ajustes").close(); };
 
+if (new URLSearchParams(location.search).has("firme")) { ponerFirme(); vuelo.repintar(); } // para probar
 armarPanel(); medir(); body.style.setProperty("--aura", diseno.energia); revisarUltimo(); requestAnimationFrame(cuadro); sonido.preparar();
 Promise.all([document.fonts.load('60px "Anton"', "0123456789"), document.fonts.load('700 40px "Saira Condensed"'), document.fonts.load('500 40px "Saira Condensed"'), cargar(diseno.letra.tipo), cargar("pincel")]).catch(() => {}).then(() => { vuelo.kCohete = vuelo.kLetras = ""; vuelo.cifras = {}; refrescar(); });

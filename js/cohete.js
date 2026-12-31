@@ -1,5 +1,5 @@
 // El cohetón: tubos de papel amarrados a su vara, con el año viejo pintado. Figuras, adornos y colores.
-import { TAU, azar, lienzo, claro, oscuro, mezclaColor, luz, alfa, limitar, mezclar } from "./base.js?v=6";
+import { TAU, azar, lienzo, claro, oscuro, mezclaColor, luz, alfa, limitar, mezclar } from "./base.js?v=7";
 
 export const TINTA = "#07060f";
 const ESC = 1.7, IZQ = 230, ARRIBA = 640, ABAJO = 860; // la punta queda cerca de y = -600 y la boca del cohete en y = 0
@@ -124,6 +124,7 @@ export function trazarCohete(c, d, anio) {
   c.restore();
 }
 export function dibujarCohete(d, anio, esc = ESC) { const L = lienzo(IZQ * 2 * esc, (ARRIBA + ABAJO) * esc), c = L.getContext("2d"); c.scale(esc, esc); c.translate(IZQ, ARRIBA); trazarCohete(c, d, anio); return L; }
+export const puntoCohete = (L, y) => [L.width / 2, (L.height * (ARRIBA + y)) / (ARRIBA + ABAJO)], puntoCerca = (L, y) => [L.width / 2, (L.height * (CERCA[1] + y)) / (CERCA[1] + CERCA[2])]; // para revisar que siga pintado
 export const ponerCohete = (c, L) => c.drawImage(L, -IZQ, -ARRIBA, IZQ * 2, ARRIBA + ABAJO);
 // El tubo de enfrente en grande, para el acercamiento al año.
 export const CERCA = [110, 580, 40];

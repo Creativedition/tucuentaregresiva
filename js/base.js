@@ -23,9 +23,14 @@ export function azar(semilla) {
 
 let fabrica = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 export const usarLienzo = (f) => { fabrica = f; };
-export const lienzo = (w, h) => { const L = fabrica(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h))); L.addEventListener?.("contextlost", borrado); L.addEventListener?.("contextrestored", borrado); return L; };
+export const lienzo = (w, h) => { const L = fabrica(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h))); L.addEventListener?.("contextlost", borrado); L.addEventListener?.("contextrestored", borrado); if (firme) L.getContext("2d", { willReadFrequently: true }); return L; };
 
 // El celular puede borrar los dibujos guardados cuando uno se sale del navegador (por ejemplo, a mandar el video). Aquí se nota.
+// "Firme": los dibujos se guardan en la memoria normal y no en la de video, donde el celular los puede borrar. Se prende solo, a la primera que falte uno.
+let firme = false; export const ponerFirme = () => { firme = true; }; export const esFirme = () => firme;
+let lupa = null; export function visto(L, x, y) { // ¿de veras hay algo pintado en ese punto?
+  try { if (!L || L.getContext("2d").isContextLost?.()) return false; lupa ||= fabrica(4, 4).getContext("2d", { willReadFrequently: true }); lupa.clearRect(0, 0, 4, 4); lupa.drawImage(L, Math.round(x) - 2, Math.round(y) - 2, 4, 4, 0, 0, 4, 4); return lupa.getImageData(1, 1, 1, 1).data[3] > 150; } catch { return false; }
+}
 let borrados = 0; const oyentes = []; function borrado() { borrados++; oyentes.forEach((f) => f()); }
 export const alBorrarse = (f) => { oyentes.push(f); };
 export function testigo() { // un dibujito de prueba: si se borra, se borraron los demás

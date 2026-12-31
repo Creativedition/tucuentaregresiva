@@ -1,11 +1,11 @@
 // Todo lo que se ve: calle, vuelo por tomas, estallido, letras y tarjeta final.
 // Se dibuja a partir del segundo "t", así el video repite el lanzamiento tal cual, con las vueltas que dio cada quien.
-import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa } from "./base.js?v=6";
-import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=6";
-import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas } from "./cohete.js?v=6";
-import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=6";
-import { FUEGOS } from "./fuegos.js?v=6";
-import { mensaje, renglon, poner } from "./letras.js?v=6";
+import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa, visto } from "./base.js?v=7";
+import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=7";
+import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas, puntoCohete, puntoCerca } from "./cohete.js?v=7";
+import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=7";
+import { FUEGOS } from "./fuegos.js?v=7";
+import { mensaje, renglon, poner } from "./letras.js?v=7";
 
 export const ANCHO = 720;
 export const PASO = 1 / 60;
@@ -54,8 +54,13 @@ export class Vuelo {
   }
   // Cada lanzamiento trae su propia semilla: otra calle, otra ciudad, otra luna y los fuegos en otro lugar. El video usa la misma.
   sembrar(semilla) { const r = azar(semilla); this.semilla = semilla; this.vista = { calle: hacerCalle(semilla), ciudad: hacerCiudad(semilla), azotea: hacerAzotea(semilla) }; this.lx = r() < 0.5 ? r.entre(110, 190) : r.entre(540, 610); this.ly = r.entre(0.1, 0.17); this.nb = r.entero(2, 900); const m = r() < 0.5 ? -1 : 1, g = r.entero(0, 2); this.fuegos = FUEGOS.map(([t, l, h, z, tipo], i) => [t, limitar(l * m + r.entre(-0.14, 0.14), -0.8, 0.8), Math.max(0.07, h + r.entre(-0.04, 0.05)), z, tipo, i + 1 + g]); this.lista = null; }
-  repintar(listo) { // vuelve a hacer todos los dibujos guardados, con la misma calle; "listo" incluye los del despegue
+  dibujos() { return [this.cohete, this.cerca, this.brillo, this.lumbre, ...(this.neones || []), ...Object.values(this.vista || {}), ...Object.values(this.cifras || {}), ...Object.values(comunes || {}).flat(), ...(this.letras || []).map((l) => l.s.L), ...Object.values(this.final || {}).map((s) => s.L)].filter(Boolean); }
+  repintar(listo, suelta) { // vuelve a hacer todos los dibujos guardados, con la misma calle; "listo" incluye los del despegue y "suelta" devuelve la memoria de los viejos
+    if (suelta) for (const L of this.dibujos()) L.width = L.height = 1;
     comunes = null; this.kEnergia = this.kFuego = this.kLuces = this.kCohete = this.kLetras = ""; this.cifras = {}; this.cerca = this.final = null; this.cambiar(this.d, this.nombre, this.texto); this.sembrar(this.semilla); if (listo) this.alistar();
+  }
+  sano() { // revisa, en los dibujos de verdad, que el cohete, la luna, el brillo y la ciudad sigan pintados
+    const y = this.med.centro, { calle, ciudad } = this.vista; return visto(this.cohete, ...puntoCohete(this.cohete, y)) && (!this.cerca || visto(this.cerca, ...puntoCerca(this.cerca, y))) && visto(comunes.luna, 150, 150) && visto(comunes.tibio, 128, 128) && visto(ciudad, ciudad.width / 2, ciudad.height * 0.7) && visto(calle, calle.width / 2, calle.height - 8);
   }
   alistar() { this.cerca ||= dibujarCerca(this.d, String(VIEJO)); for (let i = 1; i <= 10; i++) this.cifra(i); this.armarFinal(); } // lo pesado, antes de despegar
   copia(alto, ruta) { return Object.assign(Object.create(Vuelo.prototype), this, { H: alto, ruta: new Ruta(ruta), q: 1 }); } // mismo vuelo con otro alto, para el video
