@@ -1,5 +1,5 @@
 // El cohetón: tubos de papel amarrados a su vara, con el año viejo pintado. Figuras, adornos y colores.
-import { TAU, azar, lienzo, claro, oscuro, mezclaColor, luz, alfa, limitar, mezclar } from "./base.js?v=7";
+import { TAU, azar, lienzo, claro, oscuro, mezclaColor, luz, alfa, limitar, mezclar } from "./base.js?v=8";
 
 export const TINTA = "#07060f";
 const ESC = 1.7, IZQ = 230, ARRIBA = 640, ABAJO = 860; // la punta queda cerca de y = -600 y la boca del cohete en y = 0

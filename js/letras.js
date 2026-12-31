@@ -1,6 +1,6 @@
 // Las letras del mensaje: tipos, metales y brillo. Cada letrero se dibuja una vez y luego solo se mueve.
-import { lienzo, claro, oscuro, alfa, luz } from "./base.js?v=7";
-import { TINTA } from "./cohete.js?v=7";
+import { lienzo, claro, oscuro, alfa, luz } from "./base.js?v=8";
+import { TINTA } from "./cohete.js?v=8";
 
 // f: archivo en fuentes/. t: qué tan gruesa va la orilla. e: ajuste de tamaño.
 export const TIPOS = [

@@ -1,11 +1,11 @@
 // Todo lo que se ve: calle, vuelo por tomas, estallido, letras y tarjeta final.
 // Se dibuja a partir del segundo "t", así el video repite el lanzamiento tal cual, con las vueltas que dio cada quien.
-import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa, visto } from "./base.js?v=7";
-import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=7";
-import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas, puntoCohete, puntoCerca } from "./cohete.js?v=7";
-import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=7";
-import { FUEGOS } from "./fuegos.js?v=7";
-import { mensaje, renglon, poner } from "./letras.js?v=7";
+import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa, visto } from "./base.js?v=8";
+import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=8";
+import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas, puntoCohete, puntoCerca } from "./cohete.js?v=8";
+import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=8";
+import { FUEGOS } from "./fuegos.js?v=8";
+import { mensaje, renglon, poner } from "./letras.js?v=8";
 
 export const ANCHO = 720;
 export const PASO = 1 / 60;

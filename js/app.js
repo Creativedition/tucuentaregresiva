@@ -1,12 +1,12 @@
 // Tu cuenta regresiva: nombre → decorar → plataforma → vuelo con el dedo → estallido → video.
-import { limitar, lienzo, testigo, alBorrarse, ponerFirme } from "./base.js?v=7";
-import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE, DURA } from "./config.js?v=7";
-import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=7";
-import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=7";
-import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=7";
-import { sonido, pista } from "./sonido.js?v=7";
-import { hacerVideo } from "./video.js?v=7";
-import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=7";
+import { limitar, lienzo, testigo, alBorrarse, ponerFirme } from "./base.js?v=8";
+import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE, DURA } from "./config.js?v=8";
+import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=8";
+import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=8";
+import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=8";
+import { sonido, pista } from "./sonido.js?v=8";
+import { hacerVideo } from "./video.js?v=8";
+import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=8";
 
 const $ = (s) => document.querySelector(s), body = document.body, tela = $("#lienzo"), c = tela.getContext("2d", { alpha: false });
 const nuevo = (t, p = {}, ...h) => { const n = Object.assign(document.createElement(t), p); n.append(...h); return n; };
@@ -116,7 +116,7 @@ function cuadro(ya) {
     const j = juego; j.t = reloj(j, performance.now()); if (j.t < FIN_VUELO + 0.1) j.ruta.hasta(j.t + 0.05, j.dedo);
     if (modo === "vuelo") { if (j.dichos === 0 && j.t > 2.4) { j.dichos = 1; pistaTexto(""); } if (j.dichos === 1 && j.t > LIBRE) { j.dichos = 2; pistaTexto("¡Ya va solo!"); $("#dedo").classList.remove("ver"); } if (j.t >= FIN_VUELO) { pistaTexto(""); ponerModo("fiesta"); $("#armando").hidden = true; navigator.vibrate?.(0); } }
     if (modo === "fiesta" && !j.video && j.t > ANIO + 0.7) { j.video = true; $("#armando").hidden = false; $(".barra i").style.transform = "scaleX(0)"; $("#por").textContent = "0%"; grabar(j); } if (j.t > ESTALLA && !j.trueno) { j.trueno = true; navigator.vibrate?.([260, 60, 120]); }
-    const seguir = CIERRE - 0.35; if (j.t < seguir) vuelo.pintar(c, j.t); else { if (!j.sigue) { j.sigue = j.t; } vuelo.sinFin(c, j.t, j.t - j.sigue); if (!j.solo && j.t > DURA - 0.2) { j.solo = true; j.ini = performance.now() - j.t * 1000; sonido.tocar("fiesta", { vuelta: true, vol: 0.55, entra: 0.8 }); } }
+    const seguir = CIERRE - 0.35; if (j.t < seguir) vuelo.pintar(c, j.t); else { if (!j.sigue) { j.sigue = j.t; } vuelo.sinFin(c, j.t, j.t - j.sigue); if (!j.solo && j.t > DURA - 0.2) { j.solo = true; j.ini = performance.now() - j.t * 1000; sonido.tocar("fiesta", { vuelta: true, vol: 0.7, entra: 0.8 }); } }
   }
 }
 
