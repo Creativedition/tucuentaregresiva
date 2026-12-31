@@ -1,11 +1,11 @@
 // Todo lo que se ve: calle, vuelo por tomas, estallido, letras y tarjeta final.
 // Se dibuja a partir del segundo "t", así el video repite el lanzamiento tal cual, con las vueltas que dio cada quien.
-import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa } from "./base.js?v=2";
-import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=2";
-import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas } from "./cohete.js?v=2";
-import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=2";
-import { FUEGOS } from "./fuegos.js?v=2";
-import { mensaje, renglon, poner } from "./letras.js?v=2";
+import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa } from "./base.js?v=3";
+import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=3";
+import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas } from "./cohete.js?v=3";
+import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=3";
+import { FUEGOS } from "./fuegos.js?v=3";
+import { mensaje, renglon, poner } from "./letras.js?v=3";
 
 export const ANCHO = 720;
 export const PASO = 1 / 60;
@@ -44,14 +44,16 @@ let comunes = null;
 
 export class Vuelo {
   // diseno: { figura, adorno, colores, fuego, energia, luces, letra }
-  constructor({ diseno, nombre, texto, alto = 1280, direccion = "", ruta = null }) { this.H = alto; this.dir = direccion; this.ruta = ruta || new Ruta(); this.q = 1; this.cambiar(diseno, nombre, texto); }
+  constructor({ diseno, nombre, texto, alto = 1280, direccion = "", ruta = null }) { this.H = alto; this.dir = direccion; this.ruta = ruta || new Ruta(); this.q = 1; this.sembrar(2026); this.cambiar(diseno, nombre, texto); }
   cambiar(d, nombre, texto) {
-    this.d = d; this.nombre = nombre; this.texto = texto; comunes ||= { humo: [2, 5, 8, 13].map(hacerHumo), nubes: [4, 11, 23].map(hacerNube), blanco: hacerGlobo("#ffffff"), tibio: hacerGlobo("#ff9a4a"), luna: hacerLuna(), grano: hacerGrano(), calle: hacerCalle(), ciudad: hacerCiudad(), azotea: hacerAzotea(), tubo: hacerTubo() };
+    this.d = d; this.nombre = nombre; this.texto = texto; comunes ||= { humo: [2, 5, 8, 13].map(hacerHumo), nubes: [4, 11, 23].map(hacerNube), blanco: hacerGlobo("#ffffff"), tibio: hacerGlobo("#ff9a4a"), luna: hacerLuna(), grano: hacerGrano(), tubo: hacerTubo() };
     if (this.kEnergia !== d.energia) { this.kEnergia = d.energia; this.brillo = hacerGlobo(d.energia); } const f = d.fuego.join(); if (this.kFuego !== f) { this.kFuego = f; this.lumbre = hacerGlobo(d.fuego[1]); this.cifras = {}; }
     const l = d.luces.join(); if (this.kLuces !== l) { this.kLuces = l; this.neones = d.luces.map(hacerGlobo); }
     const q = JSON.stringify([d.figura, d.adorno, d.colores]); if (this.kCohete !== q) { this.kCohete = q; this.cohete = dibujarCohete(d, String(VIEJO)); this.cerca = null; this.med = medidas(d); }
     const m = JSON.stringify([d.letra, nombre, texto]); if (this.kLetras !== m) { this.kLetras = m; this.letras = mensaje(nombre, texto, d.letra); this.final = null; }
   }
+  // Cada lanzamiento trae su propia semilla: otra calle, otra ciudad, otra luna y los fuegos en otro lugar. El video usa la misma.
+  sembrar(semilla) { const r = azar(semilla); this.semilla = semilla; this.vista = { calle: hacerCalle(semilla), ciudad: hacerCiudad(semilla), azotea: hacerAzotea(semilla) }; this.lx = r() < 0.5 ? r.entre(110, 190) : r.entre(540, 610); this.ly = r.entre(0.1, 0.17); this.nb = r.entero(2, 900); const m = r() < 0.5 ? -1 : 1, g = r.entero(0, 2); this.fuegos = FUEGOS.map(([t, l, h, z, tipo], i) => [t, limitar(l * m + r.entre(-0.14, 0.14), -0.8, 0.8), Math.max(0.07, h + r.entre(-0.04, 0.05)), z, tipo, i + 1 + g]); this.lista = null; }
   alistar() { this.cerca ||= dibujarCerca(this.d, String(VIEJO)); for (let i = 1; i <= 10; i++) this.cifra(i); this.armarFinal(); } // lo pesado, antes de despegar
   copia(alto, ruta) { return Object.assign(Object.create(Vuelo.prototype), this, { H: alto, ruta: new Ruta(ruta), q: 1 }); } // mismo vuelo con otro alto, para el video
   halo(c, L, x, y, q, a = 1) { if (a <= 0) return; c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = Math.min(a, 1); c.drawImage(L, x - q, y - q, q * 2, q * 2); c.restore(); }
@@ -61,9 +63,9 @@ export class Vuelo {
   cielo(c, tibio = 1) { const H = this.H, g = c.createLinearGradient(0, -80, 0, H + 80); g.addColorStop(0, "#03040c"); g.addColorStop(0.4, "#090d22"); g.addColorStop(0.72, mezclaColor("#10162f", "#241c36", tibio)); g.addColorStop(1, mezclaColor("#121833", "#4a2a2e", tibio)); c.fillStyle = g; c.fillRect(-160, -160, 1040, H + 320); }
   estrellas(c, bx, by, a = 1) { const H = this.H + 200, r = azar(17); c.fillStyle = "#cfdcff"; for (let i = 0; i < 90; i++) { const p = 0.04 + r() * 0.05, x = ((((r() * 900 - bx * p) % 900) + 900) % 900) - 90, y = ((((r() * H + by * p) % H) + H) % H) - 100, q = r() < 0.86 ? 1.5 : 2.6; c.globalAlpha = a * r.entre(0.2, 0.85); c.fillRect(x, y, q, q); } c.globalAlpha = 1; }
   luna(c, x, y, q, a = 1) { this.halo(c, comunes.blanco, x, y, q * 3.4, 0.24 * a); c.globalAlpha = a; c.drawImage(comunes.luna, x - q * 1.25, y - q * 1.25, q * 2.5, q * 2.5); c.globalAlpha = 1; }
-  nubes(c, bx, by, n, e, p, s, a) { const r = azar(s), H = this.H + 900; for (let i = 0; i < n; i++) { const q = e * r.entre(0.85, 1.6), x = ((((r() * 1500 - bx * p) % 1500) + 1500) % 1500) - 390, y = ((((i / n) * H + r() * 200 + by * p) % H) + H) % H - 450; c.globalAlpha = a * r.entre(0.7, 1); c.drawImage(comunes.nubes[i % 3], x - 380 * q, y - 165 * q, 760 * q, 330 * q); } c.globalAlpha = 1; }
-  calle(c, by, bx) { const y = this.H * SUELO + CERO - PISO + by; if (y > this.H + 60) return; c.drawImage(comunes.calle, 360 + this.med.vara * 0.4 - 658 - bx * 0.5, y, ...CALLE); if (y + CALLE[1] < this.H + 120) { c.fillStyle = "#040409"; c.fillRect(-300, y + CALLE[1] - 1, 1400, this.H + 200 - y - CALLE[1]); } }
-  ciudad(c, y, bx, e = 1, a = 1) { c.globalAlpha = a; c.drawImage(comunes.ciudad, 360 - (CIUDAD[0] / 2) * e - bx, y, CIUDAD[0] * e, CIUDAD[1] * e); const b = y + CIUDAD[1] * e; if (b < this.H + 120) { c.fillStyle = "#070918"; c.fillRect(-300, b - 1, 1400, this.H + 200 - b); } c.globalAlpha = 1; }
+  nubes(c, bx, by, n, e, p, s, a) { const r = azar(s + this.nb), H = this.H + 900; for (let i = 0; i < n; i++) { const q = e * r.entre(0.85, 1.6), x = ((((r() * 1500 - bx * p) % 1500) + 1500) % 1500) - 390, y = ((((i / n) * H + r() * 200 + by * p) % H) + H) % H - 450; c.globalAlpha = a * r.entre(0.7, 1); c.drawImage(comunes.nubes[i % 3], x - 380 * q, y - 165 * q, 760 * q, 330 * q); } c.globalAlpha = 1; }
+  calle(c, by, bx) { const y = this.H * SUELO + CERO - PISO + by; if (y > this.H + 60) return; c.drawImage(this.vista.calle, 360 + this.med.vara * 0.4 - 658 - bx * 0.5, y, ...CALLE); if (y + CALLE[1] < this.H + 120) { c.fillStyle = "#040409"; c.fillRect(-300, y + CALLE[1] - 1, 1400, this.H + 200 - y - CALLE[1]); } }
+  ciudad(c, y, bx, e = 1, a = 1) { c.globalAlpha = a; c.drawImage(this.vista.ciudad, 360 - (CIUDAD[0] / 2) * e - bx, y, CIUDAD[0] * e, CIUDAD[1] * e); const b = y + CIUDAD[1] * e; if (b < this.H + 120) { c.fillStyle = "#070918"; c.fillRect(-300, b - 1, 1400, this.H + 200 - b); } c.globalAlpha = 1; }
   humo(c, x, y, q, a, g = 0, i = 0) { if (a <= 0.01) return; c.save(); c.globalAlpha = Math.min(a, 1); c.translate(x, y); c.rotate(g); c.drawImage(comunes.humo[i % 4], -q, -q, q * 2, q * 2); c.restore(); }
   polvareda(c, t, by, n = 44) { // el humo del despegue corre por el piso
     const u = t - 0.12; if (u < 0) return; const piso = this.H * SUELO + CERO + by - 6, r = azar(63); this.halo(c, this.lumbre, 360, piso - 60, 330, 0.5 * suave(u / 0.7) * (t > 1.8 ? Math.max(0, 1 - (t - 1.8)) : 1));
@@ -104,21 +106,21 @@ export class Vuelo {
     if (n === "calle") { z = t < DESPEGA ? 1 + 0.34 * suave(t / DESPEGA) : mezclar(1.34, 1.04, suave((t - DESPEGA) / 0.7)); e = k.e; const F = H * 0.52; c.scale(z, z); c.translate(-360, -mezclar(H / 2, F, 0.9)); py = H * SUELO - Math.min(by, 60) * 0.6 - suave((t - DESPEGA) / 1.5) * 20; llama = t < 0.1 ? 0 : t < DESPEGA ? 20 + 150 * enc * enc : 420; }
     else { c.scale(z, z); c.translate(-360, -H / 2); }
     if (n === "calle") {
-      this.cielo(c); this.estrellas(c, 0, by); this.luna(c, 585, H * 0.13 + by * 0.1, 46); this.nubes(c, bx * 0.2, by * 0.3 - 260, 5, 0.8, 1, 5, 0.5); this.lejanos(c, t, H * 0.44 + by * 0.4, 0.8); const vb = Math.max(0, by - 40); this.calle(c, vb, bx);
+      this.cielo(c); this.estrellas(c, 0, by); this.luna(c, this.lx, H * this.ly + by * 0.1, 46); this.nubes(c, bx * 0.2, by * 0.3 - 260, 5, 0.8, 1, 5, 0.5); this.lejanos(c, t, H * 0.44 + by * 0.4, 0.8); const vb = Math.max(0, by - 40); this.calle(c, vb, bx);
       this.halo(c, this.lumbre, px, H * SUELO + 60 + vb * 0.6, 560, 0.62 * enc * (0.86 + 0.14 * Math.sin(t * 61)) * Math.max(0, 1 - (t - 1.6) * 0.7)); if (t < DESPEGA) this.rayitos(c, px, H * SUELO - 120, t, enc);
       if (t < DESPEGA + 0.05 && t > 0.02) this.chispazo(c, px, H * SUELO + 8, t, enc); this.estela(c, t, px, py, e, 1); this.nave(c, px, py, e, g, t, llama, enc * 0.8, jala); this.tapa(c, vb, bx); this.polvareda(c, t, vb);
     } else if (n === "ciudad") {
-      this.cielo(c); this.estrellas(c, bx, by); this.luna(c, 560 - bx * 0.02, H * 0.16, 40); this.nubes(c, bx, by, 5, 0.9, 0.12, 5, 0.55); this.lejanos(c, t, H * 0.5, 1); this.ciudad(c, H * 0.47 + u * 58, bx * 0.05, 1.06); this.halo(c, this.lumbre, px, H * 0.9, 420, 0.22); this.filos(c, t, dir, 26, "#8fa8ff", 0.22); this.estela(c, t, px, py, e); this.nave(c, px, py, e, g, t, 340, 0.55, jala); this.nubes(c, bx * 1.3, by, 3, 1.5, 0.9, 33, 0.35);
+      this.cielo(c); this.estrellas(c, bx, by); this.luna(c, this.lx - bx * 0.02, H * (this.ly + 0.03), 42); this.nubes(c, bx, by, 5, 0.9, 0.12, 5, 0.55); this.lejanos(c, t, H * 0.5, 1); this.ciudad(c, H * 0.47 + u * 58, bx * 0.05, 1.06); this.halo(c, this.lumbre, px, H * 0.9, 420, 0.22); this.filos(c, t, dir, 26, "#8fa8ff", 0.22); this.estela(c, t, px, py, e); this.nave(c, px, py, e, g, t, 340, 0.55, jala); this.nubes(c, bx * 1.3, by, 3, 1.5, 0.9, 33, 0.35);
     } else if (n === "frente") {
       const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#04050d"); gr.addColorStop(0.6, "#0d1230"); gr.addColorStop(1, "#2b1712"); c.fillStyle = gr; c.fillRect(-200, -200, 1120, H + 400); this.bokeh(c, t, 26, 0.42); this.halo(c, this.brillo, 360, H * 0.4, 620, 0.42); this.filos(c, t, dir * 0.7, 90, claro(this.d.energia, 0.35), 0.6); py += 90 * (1 - suave(u / 0.3)); this.halo(c, this.lumbre, px, H, 620, 0.6); this.nave(c, 360 + x * 30, py, e, dir * 0.55, t, 380, 1, jala); this.lluvia(c, t, 60); this.filos(c, t + 3, dir * 0.7, 14, "#ffffff", 0.5, 1.3);
     } else if (n === "nubes") {
-      this.cielo(c, 0.3); this.estrellas(c, bx, by); this.luna(c, 520 - bx * 0.03, H * 0.27, 118); this.nubes(c, bx, by, 6, 1, 0.35, 5, 0.75); this.filos(c, t, dir, 30, "#a9bcff", 0.25); this.estela(c, t, px, py, e); this.nave(c, px, py, e, g, t, 360, 0.6, jala); this.nubes(c, bx, by, 4, 1.7, 1.15, 14, 0.6);
+      this.cielo(c, 0.3); this.estrellas(c, bx, by); this.luna(c, (this.lx < 360 ? 200 : 520) - bx * 0.03, H * 0.27, 118); this.nubes(c, bx, by, 6, 1, 0.35, 5, 0.75); this.filos(c, t, dir, 30, "#a9bcff", 0.25); this.estela(c, t, px, py, e); this.nave(c, px, py, e, g, t, 360, 0.6, jala); this.nubes(c, bx, by, 4, 1.7, 1.15, 14, 0.6);
     } else this.cima(c, t, u, px);
     c.restore(); this.acabado(c, t, 0.62); if (n === "calle" && t > DESPEGA && t < DESPEGA + 0.16) { c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = alfa(this.d.fuego[1], 0.55 * (1 - (t - DESPEGA) / 0.16)); c.fillRect(0, 0, 720, H); c.restore(); } this.cuentaAtras(c, t); if (k.t) this.corte(c, u);
   }
   corte(c, u) { if (u < 0.06) { c.fillStyle = `rgba(3,4,12,${0.5 * (1 - u / 0.06)})`; c.fillRect(0, 0, 720, this.H); } } // entre toma y toma, un parpadeo
   tapa(c, by, bx) { const y = this.H * SUELO + CERO - PISO + by, X = 360 + this.med.vara * 0.4 - 658 - bx * 0.5; if (y < this.H) c.drawImage(comunes.tubo, X + TUBO[0], y + TUBO[1], TUBO[2], TUBO[3]); } // el tubo tapa la punta de la varilla
-  lejanos(c, t, y, a) { for (let i = 0; i < 7; i++) { const s = 1.7 + (i % 3) * 0.4, f = (t + i * 0.77) % s, r = azar(i * 13 + Math.floor((t + i * 0.77) / s) * 7), x = r.entre(20, 700), yy = y - r.entre(20, 150), q = r.entre(0.1, 0.2); this.flor(c, f * 1.3, x, yy, q, i * 5 + 11, 34, [this.d.luces[i % 3], this.d.luces[(i + 1) % 3]], 0, a * 0.8, true); } } // otras colonias también truenan los suyos
+  lejanos(c, t, y, a) { for (let i = 0; i < 7; i++) { const s = 1.7 + (i % 3) * 0.4, f = (t + i * 0.77) % s, r = azar(this.nb + i * 13 + Math.floor((t + i * 0.77) / s) * 7), x = r.entre(20, 700), yy = y - r.entre(20, 150), q = r.entre(0.1, 0.2); this.flor(c, f * 1.3, x, yy, q, i * 5 + 11, 34, [this.d.luces[i % 3], this.d.luces[(i + 1) % 3]], 0, a * 0.8, true); } } // otras colonias también truenan los suyos
   lluvia(c, t, n) { const r = azar(19), H = this.H + 100, [, m, w] = this.d.fuego; c.save(); c.globalCompositeOperation = "lighter"; for (let i = 0; i < n; i++) { const x = r.entre(0, 720), v = r.entre(900, 2100), y = ((r() * H + v * t) % H) - 50, q = r.entre(1.4, 5); c.fillStyle = i % 3 ? m : w; c.globalAlpha = r.entre(0.3, 1); c.fillRect(x, y, q, q * 3.4); } c.restore(); }
   rayitos(c, x, y, t, enc) { // energía que se junta antes de salir: hilos eléctricos y piedritas que se levantan
     const r = azar(Math.floor(t * 18) + 400), col = this.d.energia; c.save(); c.globalCompositeOperation = "lighter"; c.lineJoin = "round"; for (let i = 0; i < Math.round(1 + 6 * enc); i++) { let g = r() * TAU, d = r.entre(70, 210), X = x + Math.cos(g) * d * 0.7, Y = y + Math.sin(g) * d; const p = [[X, Y]]; for (let j = 0; j < 6; j++) { X += r.entre(-26, 26); Y += r.entre(-34, 34); p.push([X, Y]); } for (const [w, k, al] of [[6, col, 0.3], [1.8, claro(col, 0.6), 0.95]]) { c.strokeStyle = alfa(k, al * enc); c.lineWidth = w; c.beginPath(); p.forEach(([q, z], j) => (j ? c.lineTo(q, z) : c.moveTo(q, z))); c.stroke(); } } c.restore();
@@ -134,7 +136,7 @@ export class Vuelo {
     this.halo(c, this.lumbre, 0, 70, 380, 0.85); c.save(); c.translate(0, 6); chorro(c, this.d.fuego, this.med.boca, 430, t, 90); c.restore(); c.restore();
   }
   // Arriba de la ciudad se le acaba la pólvora, se queda quieto un instante…
-  cima(c, t, u, px) { const H = this.H, k = suave(u / (FIN_VUELO - LIBRE)), py = mezclar(H * 0.66, H * 0.46, 1 - (1 - k) ** 2), e = mezclar(0.46, 0.4, k); this.cielo(c); this.estrellas(c, 0, 400); this.luna(c, 590, H * 0.12, 40); this.nubes(c, 300, 300 + u * 60, 5, 0.9, 1, 5, 0.5); this.lejanos(c, t, H * 0.7, 1); this.ciudad(c, H * 0.7 + u * 26, 0, 1.06); this.estela(c, t, mezclar(px, 360, k), py, e, 1 - k * 0.5); this.nave(c, mezclar(px, 360, k), py, e, this.ruta.en(t)[0] * GIRO + 0.05 * Math.sin(u * 5), t, mezclar(330, 36, k), 0.5 + 0.7 * k); }
+  cima(c, t, u, px) { const H = this.H, k = suave(u / (FIN_VUELO - LIBRE)), py = mezclar(H * 0.66, H * 0.46, 1 - (1 - k) ** 2), e = mezclar(0.46, 0.4, k); this.cielo(c); this.estrellas(c, 0, 400); this.luna(c, this.lx, H * this.ly, 40); this.nubes(c, 300, 300 + u * 60, 5, 0.9, 1, 5, 0.5); this.lejanos(c, t, H * 0.7, 1); this.ciudad(c, H * 0.7 + u * 26, 0, 1.06); this.estela(c, t, mezclar(px, 360, k), py, e, 1 - k * 0.5); this.nave(c, mezclar(px, 360, k), py, e, this.ruta.en(t)[0] * GIRO + 0.05 * Math.sin(u * 5), t, mezclar(330, 36, k), 0.5 + 0.7 * k); }
 
   // ——— Estallido y fiesta ———
   // Un fuego artificial como de foto: rayos finos que nacen blancos, toman color, cuelgan y se deshacen en brillo.
@@ -154,22 +156,22 @@ export class Vuelo {
   noche(c, t, lista) { // la ciudad de abajo se pinta con cada trueno
     const H = this.H; this.cielo(c); this.estrellas(c, 0, 400, 0.6); this.nubes(c, 300 + t * 10, 330, 5, 1, 1, 5, 0.55); let luz_ = 0, col = this.d.luces[0]; for (const [tt, , , z, , cc] of lista) { const v = t - tt; if (v >= 0 && v < 1) { const q = z * Math.exp(-v * 4.5); if (q > luz_) col = cc; luz_ += q; } } luz_ = Math.min(1, luz_); this.ciudad(c, H * 0.75, 0, 1.06); c.save(); c.globalCompositeOperation = "lighter"; const g = c.createLinearGradient(0, H * 0.45, 0, H); g.addColorStop(0, alfa(col, 0)); g.addColorStop(0.62, alfa(col, 0.34 * luz_)); g.addColorStop(1, alfa(col, 0.1 * luz_)); c.fillStyle = g; c.fillRect(-60, H * 0.45, 840, H * 0.6); c.restore(); return luz_;
   }
-  primerPlano(c) { c.drawImage(comunes.azotea, -190, this.H - AZOTEA[1] + 64, ...AZOTEA); }
+  primerPlano(c) { c.drawImage(this.vista.azotea, -190, this.H - AZOTEA[1] + 64, ...AZOTEA); }
   fiesta(c, t) {
     const H = this.H, u = t - ESTALLA, X = 360, Y = H * 0.36, N = this.neon();
     if (u < 0) { const k = 1 + u / 0.2; c.save(); c.translate(360, H / 2); c.scale(1.04, 1.04); c.translate(-360, -H / 2); this.cima(c, FIN_VUELO - 0.001, FIN_VUELO - LIBRE, 360); c.restore(); c.fillStyle = `rgba(2,2,8,${0.55 + 0.4 * k})`; c.fillRect(0, 0, 720, H); const y = H * 0.46 * 1.04 - H * 0.02 - 90; this.halo(c, comunes.blanco, X, y, 30 + 90 * k * k, 1); c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = "#fff"; c.globalAlpha = 0.9; c.fillRect(X - 340 * k * k, y - 1, 680 * k * k, 2); c.fillRect(X - 1, y - 120 * k, 2, 240 * k); c.restore(); return; } // silencio: solo una luz
     if (u < 0.05) { c.fillStyle = "#fff"; c.fillRect(0, 0, 720, H); return; }
     if (u < 0.1) { c.fillStyle = "#020208"; c.fillRect(0, 0, 720, H); this.halo(c, comunes.blanco, X, Y, 330, 1); c.save(); c.globalCompositeOperation = "lighter"; c.strokeStyle = "#fff"; const r = azar(6); for (let i = 0; i < 70; i++) { const a = r() * TAU, d = r.entre(120, 900); c.lineWidth = r.entre(0.8, 4); c.beginPath(); c.moveTo(X + Math.cos(a) * 70, Y + Math.sin(a) * 70); c.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); c.stroke(); } c.restore(); return; } // golpe de luz en negativo
-    const lista = (this.lista ||= [[ESTALLA, 0, 0.36, 1.6, 0], ...FUEGOS].map((f, i) => [...f, 0, i])), L = lista.map((f) => { f[5] = this.d.luces[f[6] % 3]; return f; }), [sx, sy] = this.temblor(t, 26 * Math.exp(-u * 2.6)); c.save(); c.translate(sx, sy); this.noche(c, t, L);
+    const lista = (this.lista ||= [[ESTALLA, 0, 0.36, 1.6, 0, 0], ...this.fuegos].map((f) => [...f.slice(0, 5), 0, f[5]])), L = lista.map((f) => { f[5] = this.d.luces[f[6] % 3]; return f; }), [sx, sy] = this.temblor(t, 26 * Math.exp(-u * 2.6)); c.save(); c.translate(sx, sy); this.noche(c, t, L);
     const l0 = Math.exp(-u * 2.4); this.halo(c, comunes.blanco, X, Y, 900, l0 * 0.62); c.save(); c.globalCompositeOperation = "lighter"; for (const [d, col] of [[0, "#ffffff"], [0.1, this.d.luces[1]]]) { const v = u - d; if (v < 0 || v > 0.9) continue; const q = 1300 * (1 - Math.exp(-v * 2.6)); c.strokeStyle = alfa(col, 0.5 * (1 - v / 0.9)); c.lineWidth = 22 * (1 - v / 0.9) + 1; c.beginPath(); c.ellipse(X, Y, q, q * 0.94, 0, 0, TAU); c.stroke(); } c.restore(); // onda
     this.flor(c, u - 0.04, X, Y, 1.42, 77, 380, N(0), 0); this.flor(c, u - 0.14, X, Y, 1.05, 78, 90, N(1), 1); this.flor(c, u - 0.34, X, Y, 1.25, 79, 70, N(2), 2); // el trueno grande lleva tres capas
-    FUEGOS.forEach(([tt, l, h, z, tipo], i) => { const v = t - tt, fx = 360 + l * 400, fy = H * h; if (t > 9.9) this.subida(c, v, fx, fy, this.d.fuego[1]); this.flor(c, v, fx, fy, z, 200 + i, [170, 64, 74][tipo], N(i + 1), tipo); });
+    this.fuegos.forEach(([tt, l, h, z, tipo, k], i) => { const v = t - tt, fx = 360 + l * 400, fy = H * h; if (t > 9.9) this.subida(c, v, fx, fy, this.d.fuego[1]); this.flor(c, v, fx, fy, z, 200 + i + this.nb, [170, 64, 74][tipo], N(k), tipo); });
     this.primerPlano(c); c.restore(); this.acabado(c, t, 0.5); if (t < CIERRE + 0.3) this.mensajes(c, t); if (t > CIERRE) this.tarjeta(c, t - CIERRE); if (u < 0.4) { c.fillStyle = `rgba(255,255,255,${0.95 * (1 - (u - 0.1) / 0.3) ** 2})`; c.fillRect(0, 0, 720, H); }
   }
   // Luces en círculo por toda la pantalla, una y otra vez, mientras se arma el video. "s": segundos desde que empezó.
   sinFin(c, t, s) {
-    const H = this.H, N = this.neon(), cada = 0.27, ult = Math.floor(s / cada), l = []; for (let i = Math.max(0, ult - 8); i <= ult; i++) { const r = azar(i * 7919 + 3); l.push([i * cada, i % 2 ? r.entre(40, 340) : r.entre(380, 680), H * (0.05 + 0.72 * ((i * 0.382 + r() * 0.12) % 1)), r.entre(0.66, 1.08), i % 4 === 1 ? 1 : i % 4 === 3 ? 2 : 0, this.d.luces[i % 3], i]); }
-    this.noche(c, s, l.map(([tt, , , z, , k]) => [tt, 0, 0, z, 0, k])); FUEGOS.forEach(([tt, k, h, z, tipo], i) => tt < t - s && this.flor(c, t - tt, 360 + k * 400, H * h, z, 200 + i, [170, 64, 74][tipo], N(i + 1), tipo)); for (const [tt, x, y, z, tipo, , i] of l) this.flor(c, s - tt, x, y, z, i + 900, [150, 58, 66][tipo], N(i), tipo);
+    const H = this.H, N = this.neon(), cada = 0.27, ult = Math.floor(s / cada), l = []; for (let i = Math.max(0, ult - 8); i <= ult; i++) { const r = azar(i * 7919 + this.nb); l.push([i * cada, i % 2 ? r.entre(40, 340) : r.entre(380, 680), H * (0.05 + 0.72 * ((i * 0.382 + r() * 0.12) % 1)), r.entre(0.66, 1.08), i % 4 === 1 ? 1 : i % 4 === 3 ? 2 : 0, this.d.luces[i % 3], i]); }
+    this.noche(c, s, l.map(([tt, , , z, , k]) => [tt, 0, 0, z, 0, k])); this.fuegos.forEach(([tt, k, h, z, tipo, n], i) => tt < t - s && this.flor(c, t - tt, 360 + k * 400, H * h, z, 200 + i + this.nb, [170, 64, 74][tipo], N(n), tipo)); for (const [tt, x, y, z, tipo, , i] of l) this.flor(c, s - tt, x, y, z, i + 900, [150, 58, 66][tipo], N(i), tipo);
     this.primerPlano(c); this.acabado(c, t, 0.45); this.mensajes(c, t, false, true);
   }
   mensajes(c, t, quieto = false, fijo = false) {
@@ -192,7 +194,7 @@ export class Vuelo {
   // ——— Se ceba: tose, echa humo y se cae ———
   cebar(c, t0, u) {
     const H = this.H, k = tomaEn(t0), [a, x] = this.ruta.en(t0), piso = t0 < DESPEGA, calle = k.n === "calle", r = azar(Math.floor(u * 12) + 40), frena = 1 - Math.exp(-u * 2.4), by = piso ? 0 : altura(t0) + vel(t0) * 0.14 * frena, cae = Math.max(0, u - 0.7), s = a >= 0 ? 1 : -1, e = calle ? 0.4 : 0.5, y0 = H * (calle ? SUELO : 0.58), Y = (q) => y0 - (piso ? 0 : 60 * (1 - Math.exp(-q * 2.4))) + (piso ? 0 : 760 * Math.max(0, q - 0.7) ** 2), X0 = 360 + x * LADO, X = (q) => X0 + (piso ? 0 : s * Math.max(0, q - 0.7) * 70), g = piso ? 0.09 * suave((u - 0.6) / 0.3) : a * GIRO + s * (0.12 * Math.sin(u * 26) * Math.exp(-u * 2) + 2.8 * suave((u - 0.45) / 1.4)), tos = u < 0.55 && r() < 0.55 ? r.entre(20, 170) : 0;
-    c.save(); c.translate(360, H / 2); c.scale(1.05, 1.05); c.translate(-360, -H / 2); this.cielo(c); this.estrellas(c, 0, by); this.luna(c, 580, H * 0.13, 44); if (calle) { this.nubes(c, 0, by * 0.3 - 260, 5, 0.8, 1, 5, 0.5); this.calle(c, Math.max(0, by - 40), 0); } else { this.nubes(c, 0, by, 5, 1, 0.12, 5, 0.6); this.ciudad(c, H * 0.62, 0, 1.06); }
+    c.save(); c.translate(360, H / 2); c.scale(1.05, 1.05); c.translate(-360, -H / 2); this.cielo(c); this.estrellas(c, 0, by); this.luna(c, this.lx, H * this.ly, 44); if (calle) { this.nubes(c, 0, by * 0.3 - 260, 5, 0.8, 1, 5, 0.5); this.calle(c, Math.max(0, by - 40), 0); } else { this.nubes(c, 0, by, 5, 1, 0.12, 5, 0.6); this.ciudad(c, H * 0.62, 0, 1.06); }
     c.fillStyle = `rgba(4,5,14,${0.5 * suave(u / 0.8)})`; c.fillRect(-200, -200, 1120, H + 400); for (let i = 0; i < 40; i++) { const b = i * 0.05, v = u - b, q = azar(i + 500); if (v < 0) continue; this.humo(c, X(b) + q.entre(-24, 24) - s * v * 18, Y(b) + 14 - v * q.entre(40, 130), (34 + 90 * (1 - Math.exp(-v * 1.8))) * (e + 0.35), 0.6 * limitar(1.5 - v * 0.8, 0, 1), q() * TAU + v * 0.4, i); }
     if (Y(u) < H + 900) this.nave(c, X(u), Y(u), e, g, u, tos, 0); if (piso) this.tapa(c, 0, 0); c.restore(); this.acabado(c, u, 0.72); this.cebado ||= renglon("¡Se cebó!", { tipo: "pincel", metal: 1, brillo: "#1b1c2c" }, 164, 640); if (u > 0.7) { const v = u - 0.7; poner(c, this.cebado, 360, H * 0.3 + (v < 0.4 ? -(1 - suave(v / 0.4)) * 300 : 0), 1, -0.05, suave(v / 0.2)); }
   }
@@ -205,5 +207,5 @@ export class Vuelo {
     else { const e = limitar((visible - 40) / 1160, 0.3, 0.78); this.halo(c, this.brillo, 360, visible * 0.45, 420, 0.3); this.nave(c, 360 + Math.sin(t * 0.9) * 6, visible * 0.5 + 180 * e + Math.sin(t * 1.7) * 7, e, Math.sin(t * 1.1) * 0.035, t, 240, 0.45); }
     this.acabado(c, t, 0.5);
   }
-  rampa(c, t) { const H = this.H; c.save(); c.translate(360, H / 2); c.translate(-360, -mezclar(H / 2, H * 0.52, 0.9)); this.cielo(c); this.estrellas(c, 0, 0); this.luna(c, 585, H * 0.13, 46); this.nubes(c, t * 6, -260, 5, 0.8, 1, 5, 0.5); this.lejanos(c, t, H * 0.44, 0.8); this.calle(c, 0, 0); this.nave(c, 360, H * SUELO, 0.4, 0, t, 0, 0.12 + 0.08 * Math.sin(t * 2.4)); this.tapa(c, 0, 0); c.restore(); this.acabado(c, t, 0.62); }
+  rampa(c, t) { const H = this.H; c.save(); c.translate(360, H / 2); c.translate(-360, -mezclar(H / 2, H * 0.52, 0.9)); this.cielo(c); this.estrellas(c, 0, 0); this.luna(c, this.lx, H * this.ly, 46); this.nubes(c, t * 6, -260, 5, 0.8, 1, 5, 0.5); this.lejanos(c, t, H * 0.44, 0.8); this.calle(c, 0, 0); this.nave(c, 360, H * SUELO, 0.4, 0, t, 0, 0.12 + 0.08 * Math.sin(t * 2.4)); this.tapa(c, 0, 0); c.restore(); this.acabado(c, t, 0.62); }
 }

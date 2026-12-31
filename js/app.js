@@ -1,12 +1,12 @@
 // Tu cuenta regresiva: nombre → decorar → plataforma → vuelo con el dedo → estallido → video.
-import { limitar, lienzo } from "./base.js?v=2";
-import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE } from "./config.js?v=2";
-import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=2";
-import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=2";
-import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=2";
-import { sonido, pista } from "./sonido.js?v=2";
-import { hacerVideo } from "./video.js?v=2";
-import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=2";
+import { limitar, lienzo } from "./base.js?v=3";
+import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE } from "./config.js?v=3";
+import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=3";
+import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=3";
+import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=3";
+import { sonido, pista } from "./sonido.js?v=3";
+import { hacerVideo } from "./video.js?v=3";
+import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=3";
 
 const $ = (s) => document.querySelector(s), body = document.body, tela = $("#lienzo"), c = tela.getContext("2d", { alpha: false });
 const nuevo = (t, p = {}, ...h) => { const n = Object.assign(document.createElement(t), p); n.append(...h); return n; };
@@ -71,7 +71,7 @@ function sorpresa() { diseno = revisar({ figura: alAzar(FIGURAS).id, adorno: alA
 
 // ——— Vuelo ———
 let juego = null; // { t, ruta, dedo, x0, id, soltado }
-function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.cambiar(diseno, mostrado(), texto); vuelo.alistar(); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
+function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.cambiar(diseno, mostrado(), texto); vuelo.sembrar(Math.floor(Math.random() * 1e9)); vuelo.alistar(); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
 function invitar() { // si el sonido todavía viene en camino, lo dice; igual se puede lanzar
   const yo = vuelta, di = () => pistaTexto("Deja el dedo para encenderlo", "Sin soltar, muévelo a los lados para girarlo"); if (sonido.hechos.lanzamiento) return di();
   pistaTexto("Preparando el sonido…"); Promise.race([pista("lanzamiento").then((b) => { sonido.hechos.lanzamiento = b; }), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {}).then(() => yo === vuelta && modo === "rampa" && di());
