@@ -1,12 +1,12 @@
 // Tu cuenta regresiva: nombre → decorar → plataforma → vuelo con el dedo → estallido → video.
-import { limitar, lienzo } from "./base.js?v=3";
-import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE } from "./config.js?v=3";
-import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=3";
-import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=3";
-import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=3";
-import { sonido, pista } from "./sonido.js?v=3";
-import { hacerVideo } from "./video.js?v=3";
-import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=3";
+import { limitar, lienzo, testigo, alBorrarse } from "./base.js?v=4";
+import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE } from "./config.js?v=4";
+import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=4";
+import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=4";
+import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=4";
+import { sonido, pista } from "./sonido.js?v=4";
+import { hacerVideo } from "./video.js?v=4";
+import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=4";
 
 const $ = (s) => document.querySelector(s), body = document.body, tela = $("#lienzo"), c = tela.getContext("2d", { alpha: false });
 const nuevo = (t, p = {}, ...h) => { const n = Object.assign(document.createElement(t), p); n.append(...h); return n; };
@@ -54,7 +54,7 @@ function muestra(d) { const L = lienzo(150, 210), x = L.getContext("2d"); x.tran
 function armarPanel() {
   const ps = $(".pestanas"), hs = $(".hojas"), h3 = (t) => nuevo("h3", { textContent: t }), H = {};
   HOJAS.forEach(([id, n], i) => { const b = nuevo("button", { type: "button", role: "tab", id: "t-" + id, textContent: n }); b.setAttribute("aria-controls", "p-" + id); b.onclick = () => verHoja(id); b.onkeydown = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { const [k] = HOJAS[(i + s + HOJAS.length) % HOJAS.length]; verHoja(k); $("#t-" + k).focus(); } }; ps.append(b); H[id] = nuevo("div", { id: "p-" + id, role: "tabpanel" }); H[id].setAttribute("aria-labelledby", "t-" + id); hs.append(H[id]); });
-  { const f = nuevo("div", { className: "rejilla" }); opciones(f, FIGURAS, (x) => diseno.figura === x.id, (x) => { diseno.figura = x.id; }, (b, x) => { const pon = () => { b.replaceChildren(muestra({ ...diseno, figura: x.id }), x.n); }; pon(); let k = ""; pintores.push(() => { const q = diseno.colores.join() + diseno.adorno; if (q !== k && hoja === "cohete") { k = q; pon(); } }); });
+  { const f = nuevo("div", { className: "rejilla" }); opciones(f, FIGURAS, (x) => diseno.figura === x.id, (x) => { diseno.figura = x.id; }, (b, x) => { const pon = () => { b.replaceChildren(muestra({ ...diseno, figura: x.id }), x.n); }; pon(); let k = ""; pintores.push(() => { const q = diseno.colores.join() + diseno.adorno + repuestos; if (q !== k && hoja === "cohete") { k = q; pon(); } }); });
     const a = nuevo("div", { className: "rejilla" }); a.style.setProperty("--c", 4); opciones(a, ADORNOS, (x) => diseno.adorno === x[0], (x) => { diseno.adorno = x[0]; }, (b, x) => b.append(x[1]));
     H.cohete.append(f, h3("Adornos"), a); }
   H.colores.append(combinaciones(TEMAS, () => diseno.colores.join(), (x) => { diseno.colores = x; }), partes(de3("colores", ["Papel", "Punta", "Mecate", "2026", "Varilla"].map((x) => (x === "2026" ? String(VIEJO) : x))), PALETA));
@@ -69,9 +69,15 @@ function armarPanel() {
 function verHoja(id) { hoja = id; HOJAS.forEach(([k]) => { const si = k === id; $("#t-" + k).setAttribute("aria-selected", si); $("#t-" + k).tabIndex = si ? 0 : -1; $("#p-" + k).hidden = !si; }); $(".hojas").scrollTop = 0; pintores.forEach((f) => f()); }
 function sorpresa() { diseno = revisar({ figura: alAzar(FIGURAS).id, adorno: alAzar(ADORNOS)[0], colores: alAzar(TEMAS)[1], fuego: alAzar(FUEGOS)[1], energia: alAzar(NEON), luces: alAzar(LUCES)[1], letra: { tipo: alAzar(TIPOS).id, metal: Math.floor(Math.random() * METALES.length), brillo: alAzar(BRILLOS) } }); diseno = structuredClone(diseno); cambio(); cargar(diseno.letra.tipo).then(() => { vuelo.kLetras = ""; refrescar(); }); }
 
+// Si el celular borró los dibujos guardados, los vuelve a hacer. Al regresar a la página los hace siempre, y revisa otra vez al ratito.
+let repuestos = 0, siguen = testigo(), relojRepuesto = 0;
+function reponer() { clearTimeout(relojRepuesto); if (document.hidden) return; repuestos++; vuelo.repintar(modo !== "inicio" && modo !== "taller"); siguen = testigo(); pintores.forEach((f) => f()); }
+alBorrarse(() => { clearTimeout(relojRepuesto); relojRepuesto = setTimeout(reponer, 150); });
+const revisarDibujos = () => { if (!document.hidden && !siguen()) reponer(); };
+
 // ——— Vuelo ———
 let juego = null; // { t, ruta, dedo, x0, id, soltado }
-function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.cambiar(diseno, mostrado(), texto); vuelo.sembrar(Math.floor(Math.random() * 1e9)); vuelo.alistar(); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
+function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.d = diseno; vuelo.nombre = mostrado(); vuelo.texto = texto; vuelo.semilla = Math.floor(Math.random() * 1e9); vuelo.repintar(true); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
 function invitar() { // si el sonido todavía viene en camino, lo dice; igual se puede lanzar
   const yo = vuelta, di = () => pistaTexto("Deja el dedo para encenderlo", "Sin soltar, muévelo a los lados para girarlo"); if (sonido.hechos.lanzamiento) return di();
   pistaTexto("Preparando el sonido…"); Promise.race([pista("lanzamiento").then((b) => { sonido.hechos.lanzamiento = b; }), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {}).then(() => yo === vuelta && modo === "rampa" && di());
@@ -148,7 +154,7 @@ tela.addEventListener("pointermove", (e) => { if (juego && e.pointerId === juego
 for (const q of ["pointerup", "pointercancel"]) tela.addEventListener(q, (e) => { if (juego && e.pointerId === juego.id) soltar(); });
 $("#app").addEventListener("contextmenu", (e) => { if (modo === "rampa" || modo === "vuelo") e.preventDefault(); }); for (const q of ["touchstart", "touchmove"]) tela.addEventListener(q, (e) => { if ((modo === "rampa" || modo === "vuelo") && e.cancelable) e.preventDefault(); }, { passive: false });
 { const b = $("#encender"), si = (e) => e.key === " " || e.key === "Enter"; b.onkeydown = (e) => { if (si(e)) { e.preventDefault(); if (!e.repeat) encender(0, "tecla"); } else if (juego && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); juego.dedo = e.key === "ArrowLeft" ? -1 : 1; } }; b.onkeyup = (e) => { if (si(e)) { e.preventDefault(); soltar(); } else if (juego && /^Arrow/.test(e.key)) juego.dedo = 0; }; b.onblur = () => { if (juego?.id === "tecla") soltar(); }; }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (modo === "vuelo") soltar(); sonido.callar(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { reponer(); setTimeout(revisarDibujos, 900); return; } if (modo === "vuelo") soltar(); sonido.callar(); });
 addEventListener("popstate", () => { if (modo === "rampa" || modo === "vuelo" || modo === "ceba" || modo === "fiesta" || modo === "final") aTaller(); });
 addEventListener("resize", medir); new ResizeObserver(medir).observe($("#panel"));
 

@@ -1,10 +1,11 @@
 // Arma el video: repite el lanzamiento (con las mismas vueltas) y le pone el sonido.
-import { limitar, lienzo } from "./base.js?v=3";
-import { DURA } from "./config.js?v=3";
-import { pista, HZ } from "./sonido.js?v=3";
+import { limitar, lienzo, testigo } from "./base.js?v=4";
+import { DURA } from "./config.js?v=4";
+import { pista, HZ } from "./sonido.js?v=4";
 const W = 720, H = 1280, CPS = 30, BITS = 5_000_000;
 
 // Reparte el trabajo: arma cuadros unos milisegundos y suelta la pantalla para que las luces se sigan moviendo.
+const BORRADO = "se borraron los dibujos", aLaVista = () => new Promise((r) => { const f = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", f); setTimeout(r, 700); }; document.addEventListener("visibilitychange", f); f(); });
 const cuadro = () => new Promise((r) => { if (document.hidden) { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); r(); }; m.port2.postMessage(0); } else requestAnimationFrame(() => setTimeout(r, 0)); });
 
 // Camino 1: convierte cuadro por cuadro. Da MP4, el que aceptan WhatsApp y los demás.
@@ -24,8 +25,8 @@ async function porCuadros(vuelo, audio, avisar, cancelado) {
   let as = null; if (ac) { as = new B.AudioBufferSource({ codec: ac, bitrate: 128000 }); out.addAudioTrack(as); }
   try {
     await out.start(); if (as) { await as.add(audio); as.close(); }
-    const n = Math.round(DURA * CPS); let ini = performance.now();
-    for (let k = 0; k < n; k++) { if (cancelado()) throw new Error("cancelado"); vuelo.pintar(x, k / CPS); await vs.add(k / CPS, 1 / CPS); if (performance.now() - ini > 26) { avisar(k / n); await cuadro(); ini = performance.now(); } }
+    const n = Math.round(DURA * CPS), siguen = testigo(); let ini = performance.now();
+    for (let k = 0; k < n; k++) { if (cancelado()) throw new Error("cancelado"); vuelo.pintar(x, k / CPS); if ((k % 20 === 19 || k === n - 1) && !siguen()) throw new Error(BORRADO); await vs.add(k / CPS, 1 / CPS); if (performance.now() - ini > 26) { avisar(k / n); await cuadro(); ini = performance.now(); } }
     vs.close(); await out.finalize();
   } catch (e) { await out.cancel().catch(() => {}); throw e; }
   return { blob: new Blob([out.target.buffer], { type: mp4 ? "video/mp4" : "video/webm" }), ext: mp4 ? "mp4" : "webm" };
@@ -45,6 +46,6 @@ async function grabando(vuelo, audio, avisar, cancelado) {
 
 export async function hacerVideo(vuelo, ruta, avisar = () => {}, cancelado = () => false) {
   const audio = await pista("lanzamiento").catch((e) => { console.warn("video sin audio", e); return null; }), va = (p) => avisar(limitar(p, 0, 1)), nuevo = () => vuelo.copia(H, ruta);
-  try { return await porCuadros(nuevo(), audio, va, cancelado); }
-  catch (e) { if (cancelado()) throw e; console.warn("cuadro por cuadro no se pudo:", e); return grabando(nuevo(), audio, va, cancelado); }
+  for (let vez = 1; ; vez++) try { return await porCuadros(nuevo(), audio, va, cancelado); }
+  catch (e) { if (cancelado()) throw e; if (e.message === BORRADO && vez < 12) { await aLaVista(); if (cancelado()) throw e; vuelo.repintar(true); va(0); continue; } console.warn("cuadro por cuadro no se pudo:", e); return grabando(nuevo(), audio, va, cancelado); }
 }

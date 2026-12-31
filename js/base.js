@@ -23,7 +23,15 @@ export function azar(semilla) {
 
 let fabrica = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 export const usarLienzo = (f) => { fabrica = f; };
-export const lienzo = (w, h) => fabrica(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h)));
+export const lienzo = (w, h) => { const L = fabrica(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h))); L.addEventListener?.("contextlost", borrado); L.addEventListener?.("contextrestored", borrado); return L; };
+
+// El celular puede borrar los dibujos guardados cuando uno se sale del navegador (por ejemplo, a mandar el video). Aquí se nota.
+let borrados = 0; const oyentes = []; function borrado() { borrados++; oyentes.forEach((f) => f()); }
+export const alBorrarse = (f) => { oyentes.push(f); };
+export function testigo() { // un dibujito de prueba: si se borra, se borraron los demás
+  const n = borrados, L = lienzo(300, 300), c = L.getContext("2d"); c.fillStyle = "#ff0000"; c.fillRect(0, 0, 300, 300);
+  return () => { if (borrados !== n || c.isContextLost?.()) return false; const m = lienzo(4, 4), k = m.getContext("2d", { willReadFrequently: true }); k.drawImage(L, 0, 0, 4, 4); return k.getImageData(1, 1, 1, 1).data[0] > 200; };
+}
 
 const aRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const aHex = (c) => "#" + c.map((v) => Math.round(limitar(v, 0, 255)).toString(16).padStart(2, "0")).join("");
