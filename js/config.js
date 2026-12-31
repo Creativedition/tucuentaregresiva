@@ -6,6 +6,7 @@ export const CLAVE = "tu-cuenta-regresiva";            // con esto empieza todo 
 // El año que llega: de julio a diciembre es el siguiente; de enero a junio, el que va corriendo.
 export const anioDe = (f) => f.getFullYear() + (f.getMonth() >= 6 ? 1 : 0);
 export const NUEVO = anioDe(new Date());
+export const VIEJO = NUEVO - 1; // el que va pintado en el cohete y se truena
 export const TEXTO = `te desea un feliz año ${NUEVO}`;
 
 // Tiempos del lanzamiento, en segundos. El sonido (audio/lanzamiento.mp3) está hecho con estos mismos números.

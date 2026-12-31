@@ -1,6 +1,6 @@
 // Las letras del mensaje: tipos, metales y brillo. Cada letrero se dibuja una vez y luego solo se mueve.
-import { lienzo, claro, oscuro, alfa, luz } from "./base.js?v=1";
-import { TINTA } from "./cohete.js?v=1";
+import { lienzo, claro, oscuro, alfa, luz } from "./base.js?v=2";
+import { TINTA } from "./cohete.js?v=2";
 
 // f: archivo en fuentes/. t: qué tan gruesa va la orilla. e: ajuste de tamaño.
 export const TIPOS = [
@@ -22,7 +22,7 @@ export const cargar = (id) => { const t = tipo(id); return document.fonts.load(f
 
 // Letrero de un renglón que cabe en "max". Devuelve { L, w, h }; se pinta centrado.
 export function renglon(texto, letra, tam, max) {
-  const t = tipo(letra.tipo), m = lienzo(4, 4).getContext("2d"); let q = Math.round(tam * t.e); const grueso = (x) => x * 0.2 * t.t;
+  const t = tipo(letra.tipo), m = lienzo(4, 4).getContext("2d"); let q = Math.round(tam * t.e); const grueso = (x) => x * 0.145 * t.t;
   do m.font = fuente(t, q); while (m.measureText(texto).width + grueso(q) > max && (q -= 2) > 14);
   const a = m.measureText(texto), sube = Math.max(a.actualBoundingBoxAscent || q * 0.8, q * 0.6), baja = Math.max(a.actualBoundingBoxDescent || q * 0.25, q * 0.08), izq = Math.max(a.actualBoundingBoxLeft || 0, 0), der = Math.max(a.actualBoundingBoxRight || a.width, a.width), M = 26 + grueso(q), w = izq + der + M * 2, h = sube + baja + M * 2, E = 1.5;
   const hacer = () => { const L = lienzo(w * E, h * E), c = L.getContext("2d"); c.scale(E, E); c.translate(M + izq, M + sube); c.font = fuente(t, q); c.lineJoin = "round"; return [L, c]; };

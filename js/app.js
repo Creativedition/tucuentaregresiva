@@ -1,12 +1,12 @@
 // Tu cuenta regresiva: nombre → decorar → plataforma → vuelo con el dedo → estallido → video.
-import { limitar, lienzo } from "./base.js?v=1";
-import { APP, NUEVO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE } from "./config.js?v=1";
-import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=1";
-import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=1";
-import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=1";
-import { sonido, pista } from "./sonido.js?v=1";
-import { hacerVideo } from "./video.js?v=1";
-import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=1";
+import { limitar, lienzo } from "./base.js?v=2";
+import { APP, NUEVO, VIEJO, TEXTO, LIBRE, ESTALLA, ANIO, CIERRE } from "./config.js?v=2";
+import { FIGURAS, ADORNOS, TEMAS, FUEGOS, LUCES, dibujarCohete, ponerCohete } from "./cohete.js?v=2";
+import { TIPOS, METALES, BRILLOS, cargar } from "./letras.js?v=2";
+import { Vuelo, Ruta, FIN_VUELO, ANCHO } from "./escena.js?v=2";
+import { sonido, pista } from "./sonido.js?v=2";
+import { hacerVideo } from "./video.js?v=2";
+import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js?v=2";
 
 const $ = (s) => document.querySelector(s), body = document.body, tela = $("#lienzo"), c = tela.getContext("2d", { alpha: false });
 const nuevo = (t, p = {}, ...h) => { const n = Object.assign(document.createElement(t), p); n.append(...h); return n; };
@@ -18,7 +18,7 @@ const limpio = (t, n) => t.replace(/\s+/g, " ").trimStart().slice(0, n);
 const esColor = (x) => typeof x === "string" && /^#[0-9a-f]{6}$/i.test(x), lista = (l, base) => base.map((b, i) => (esColor(l?.[i]) ? l[i] : b)), de = (v, l, b) => (l.includes(v) ? v : b);
 function revisar(d = {}) {
   d ||= {}; const L = d.letra || {};
-  return { figura: de(d.figura, FIGURAS.map((f) => f.id), "lanza"), adorno: de(d.adorno, ADORNOS.map((a) => a[0]), "liso"), colores: lista(d.colores, TEMAS[0][1]), conNombre: d.conNombre !== false, fuego: lista(d.fuego, FUEGOS[0][1]), energia: esColor(d.energia) ? d.energia : "#2f8cff", luces: lista(d.luces, LUCES[0][1]),
+  return { figura: de(d.figura, FIGURAS.map((f) => f.id), "varilla"), adorno: de(d.adorno, ADORNOS.map((a) => a[0]), "liso"), colores: lista(d.colores, TEMAS[0][1]), fuego: lista(d.fuego, FUEGOS[0][1]), energia: esColor(d.energia) ? d.energia : "#2f8cff", luces: lista(d.luces, LUCES[0][1]),
     letra: { tipo: de(L.tipo, TIPOS.map((t) => t.id), "pincel"), metal: METALES[L.metal] ? L.metal : 0, brillo: esColor(L.brillo) ? L.brillo : BRILLOS[0] } };
 }
 let nombre = limpio(leer("nombre") || "", 26).trim(), diseno = revisar(leer("diseno")), texto = leer("texto") ?? TEXTO, modo = "inicio", hoja = "cohete", vuelta = 0, video = null;
@@ -50,14 +50,14 @@ function partes(l, paleta) {
   otro.oninput = () => { l[cual][2](otro.value); cambio(); }; pintores.push(() => { otro.value = l[cual][1](); }); q.append(nuevo("label", {}, "Otro", otro)); const caja = nuevo("div"); if (l.length > 1) caja.append(p); caja.append(q); return caja;
 }
 const de3 = (k, ns) => ns.map((n, i) => [n, () => diseno[k][i], (x) => { diseno[k][i] = x; }]);
-function muestra(d) { const L = lienzo(150, 210), x = L.getContext("2d"); x.translate(75, 160); x.scale(0.235, 0.235); ponerCohete(x, dibujarCohete({ ...d, conNombre: false }, "")); return L; }
+function muestra(d) { const L = lienzo(150, 210), x = L.getContext("2d"); x.translate(75, 158); x.scale(0.27, 0.27); ponerCohete(x, dibujarCohete(d, String(VIEJO), 0.6)); return L; }
 function armarPanel() {
   const ps = $(".pestanas"), hs = $(".hojas"), h3 = (t) => nuevo("h3", { textContent: t }), H = {};
   HOJAS.forEach(([id, n], i) => { const b = nuevo("button", { type: "button", role: "tab", id: "t-" + id, textContent: n }); b.setAttribute("aria-controls", "p-" + id); b.onclick = () => verHoja(id); b.onkeydown = (e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { const [k] = HOJAS[(i + s + HOJAS.length) % HOJAS.length]; verHoja(k); $("#t-" + k).focus(); } }; ps.append(b); H[id] = nuevo("div", { id: "p-" + id, role: "tabpanel" }); H[id].setAttribute("aria-labelledby", "t-" + id); hs.append(H[id]); });
   { const f = nuevo("div", { className: "rejilla" }); opciones(f, FIGURAS, (x) => diseno.figura === x.id, (x) => { diseno.figura = x.id; }, (b, x) => { const pon = () => { b.replaceChildren(muestra({ ...diseno, figura: x.id }), x.n); }; pon(); let k = ""; pintores.push(() => { const q = diseno.colores.join() + diseno.adorno; if (q !== k && hoja === "cohete") { k = q; pon(); } }); });
     const a = nuevo("div", { className: "rejilla" }); a.style.setProperty("--c", 4); opciones(a, ADORNOS, (x) => diseno.adorno === x[0], (x) => { diseno.adorno = x[0]; }, (b, x) => b.append(x[1]));
-    const ch = nuevo("input", { type: "checkbox" }); ch.onchange = () => { diseno.conNombre = ch.checked; cambio(); }; pintores.push(() => { ch.checked = diseno.conNombre; }); H.cohete.append(f, h3("Adornos"), a, nuevo("label", { className: "renglon" }, ch, "Pintar mi nombre en el cohete")); }
-  H.colores.append(combinaciones(TEMAS, () => diseno.colores.join(), (x) => { diseno.colores = x; }), partes(de3("colores", ["Cuerpo", "Punta", "Alas", "Detalles"]), PALETA));
+    H.cohete.append(f, h3("Adornos"), a); }
+  H.colores.append(combinaciones(TEMAS, () => diseno.colores.join(), (x) => { diseno.colores = x; }), partes(de3("colores", ["Papel", "Punta", "Mecate", "2026", "Varilla"].map((x) => (x === "2026" ? String(VIEJO) : x))), PALETA));
   H.fuego.append(combinaciones(FUEGOS, () => diseno.fuego.join(), (x) => { diseno.fuego = x; }), partes([...de3("fuego", ["Orilla", "Llama", "Centro"]), ["Energía", () => diseno.energia, (x) => { diseno.energia = x; }]], PALETA));
   H.luces.append(h3("Los 3 colores con que estalla"), combinaciones(LUCES, () => diseno.luces.join(), (x) => { diseno.luces = x; }), partes(de3("luces", ["Luz 1", "Luz 2", "Luz 3"]), NEON));
   { const t = nuevo("div", { className: "rejilla tipos" }); opciones(t, TIPOS, (x) => diseno.letra.tipo === x.id, (x) => { diseno.letra.tipo = x.id; cargar(x.id).then(() => { vuelo.kLetras = ""; refrescar(); }); }, (b, x) => { b.append(x.n); b.style.fontFamily = `"${x.fam}"`; b.style.fontWeight = x.p || 400; });
@@ -67,11 +67,11 @@ function armarPanel() {
   verHoja("cohete");
 }
 function verHoja(id) { hoja = id; HOJAS.forEach(([k]) => { const si = k === id; $("#t-" + k).setAttribute("aria-selected", si); $("#t-" + k).tabIndex = si ? 0 : -1; $("#p-" + k).hidden = !si; }); $(".hojas").scrollTop = 0; pintores.forEach((f) => f()); }
-function sorpresa() { diseno = revisar({ figura: alAzar(FIGURAS).id, adorno: alAzar(ADORNOS)[0], colores: alAzar(TEMAS)[1], conNombre: diseno.conNombre, fuego: alAzar(FUEGOS)[1], energia: alAzar(NEON), luces: alAzar(LUCES)[1], letra: { tipo: alAzar(TIPOS).id, metal: Math.floor(Math.random() * METALES.length), brillo: alAzar(BRILLOS) } }); diseno = structuredClone(diseno); cambio(); cargar(diseno.letra.tipo).then(() => { vuelo.kLetras = ""; refrescar(); }); }
+function sorpresa() { diseno = revisar({ figura: alAzar(FIGURAS).id, adorno: alAzar(ADORNOS)[0], colores: alAzar(TEMAS)[1], fuego: alAzar(FUEGOS)[1], energia: alAzar(NEON), luces: alAzar(LUCES)[1], letra: { tipo: alAzar(TIPOS).id, metal: Math.floor(Math.random() * METALES.length), brillo: alAzar(BRILLOS) } }); diseno = structuredClone(diseno); cambio(); cargar(diseno.letra.tipo).then(() => { vuelo.kLetras = ""; refrescar(); }); }
 
 // ——— Vuelo ———
 let juego = null; // { t, ruta, dedo, x0, id, soltado }
-function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.cambiar(diseno, mostrado(), texto); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
+function aPlataforma() { sonido.despertar(); sonido.callar(); vuelta++; juego = null; vuelo.ruta = new Ruta(); vuelo.cambiar(diseno, mostrado(), texto); vuelo.alistar(); ponerModo("rampa"); invitar(); try { if (history.state?.lugar !== "rampa") history.pushState({ lugar: "rampa" }, ""); } catch {} }
 function invitar() { // si el sonido todavía viene en camino, lo dice; igual se puede lanzar
   const yo = vuelta, di = () => pistaTexto("Deja el dedo para encenderlo", "Sin soltar, muévelo a los lados para girarlo"); if (sonido.hechos.lanzamiento) return di();
   pistaTexto("Preparando el sonido…"); Promise.race([pista("lanzamiento").then((b) => { sonido.hechos.lanzamiento = b; }), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => {}).then(() => yo === vuelta && modo === "rampa" && di());
@@ -98,9 +98,10 @@ async function grabar(j) { // el video se arma mientras siguen las luces
   if (falla) { console.warn("video", falla); verFinal(null, "Este navegador no pudo armar el video. Abre la página en Chrome o Safari y lánzalo otra vez."); return; }
   v.nombre = nombre; v.anio = NUEVO; guardarArchivo("video", v); verFinal(v);
 }
-let antes = 0;
+let antes = 0, lento = 16;
+function cuidar(ms) { if (ms > 250) return; lento += (ms - lento) * 0.05; if (lento > 27 && vuelo.q > 0.45) { vuelo.q -= 0.08; lento = 20; } } // si el celular se atora, menos chispas (el video siempre lleva todas)
 function cuadro(ya) {
-  requestAnimationFrame(cuadro); if (modo === "final" || document.hidden) return; const t = ya / 1000; if (modo === "inicio" && ya - antes < 30) return; antes = ya;
+  requestAnimationFrame(cuadro); if (modo === "final" || document.hidden) return; const t = ya / 1000; if (modo === "inicio" && ya - antes < 30) return; cuidar(ya - antes); antes = ya;
   c.setTransform(escala, 0, 0, tela.height / alto, 0, 0);
   if (modo === "inicio") vuelo.taller(c, t, alto * 0.62); else if (modo === "taller") vuelo.taller(c, t, libre, hoja); else if (modo === "rampa") vuelo.rampa(c, t);
   else if (modo === "ceba") vuelo.cebar(c, juego.t, (performance.now() - juego.ceba) / 1000);
@@ -162,4 +163,4 @@ async function actualizar() { $("#actualizar").disabled = true; $("#hay-nueva").
 document.querySelectorAll("[data-ajustes]").forEach((b) => { b.onclick = verAjustes; }); $("#actualizar").onclick = actualizar; $("#ajustes-cerrar").onclick = () => $("#ajustes").close(); $("#ajustes").onclick = (e) => { if (e.target === $("#ajustes")) $("#ajustes").close(); };
 
 armarPanel(); medir(); body.style.setProperty("--aura", diseno.energia); revisarUltimo(); requestAnimationFrame(cuadro); sonido.preparar();
-Promise.all([document.fonts.load('60px "Anton"', "0123456789"), document.fonts.load('700 40px "Saira Condensed"'), document.fonts.load('500 40px "Saira Condensed"'), cargar(diseno.letra.tipo)]).catch(() => {}).then(() => { vuelo.kCohete = vuelo.kLetras = ""; vuelo.cifras = {}; refrescar(); });
+Promise.all([document.fonts.load('60px "Anton"', "0123456789"), document.fonts.load('700 40px "Saira Condensed"'), document.fonts.load('500 40px "Saira Condensed"'), cargar(diseno.letra.tipo), cargar("pincel")]).catch(() => {}).then(() => { vuelo.kCohete = vuelo.kLetras = ""; vuelo.cifras = {}; refrescar(); });
