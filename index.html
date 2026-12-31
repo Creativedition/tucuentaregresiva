@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu cuenta regresiva</title>
+<meta name="description" content="Pon tu nombre, decora tu cohete, enciéndelo con el dedo y comparte tu video de feliz año nuevo.">
+<meta name="theme-color" content="#0a0826">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tu cuenta regresiva">
+<meta property="og:description" content="Decora tu cohete, enciéndelo con el dedo y comparte tu video de feliz año nuevo.">
+<meta property="og:image" content="https://creativedition.github.io/tucuentaregresiva/vista.jpg?v=1">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono-192.png?v=1"><link rel="apple-touch-icon" href="icono-192.png?v=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fuentes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css?v=1">
+<script type="importmap">{"imports":{"mediabunny":"./vendor/mediabunny.min.js"}}</script>
+</head>
+<body data-modo="inicio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sonido" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none"/><path class="off" d="m16 9 5 6m0-6-5 6" fill="none"/></symbol>
+  <symbol id="i-volver" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" fill="none"/></symbol>
+  <symbol id="i-dado" viewBox="0 0 24 24"><path d="M4 4h16v16H4Z" fill="none"/><circle cx="8.8" cy="8.8" r="1.4"/><circle cx="15.2" cy="15.2" r="1.4"/><circle cx="12" cy="12" r="1.4"/></symbol>
+  <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v9h14v-9h-1" fill="none"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" fill="none"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none"/></symbol>
+</svg>
+
+<main id="app">
+  <canvas id="lienzo" role="img" aria-label="Tu cohete"></canvas>
+
+  <header id="arriba">
+    <button class="redondo" id="volver" aria-label="Volver"><svg><use href="#i-volver"/></svg></button>
+    <button class="redondo" id="sonido" aria-label="Sonido" aria-pressed="true"><svg><use href="#i-sonido"/></svg></button>
+  </header>
+
+  <form id="inicio">
+    <h1>Tu cuenta regresiva</h1>
+    <label for="nombre">¿Quién lanza este cohete?</label>
+    <input id="nombre" type="text" maxlength="26" placeholder="Escribe tu nombre" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" spellcheck="false" required>
+    <button class="fuerte" id="entrar">Crear mi cohete</button>
+    <div class="enlaces"><button type="button" class="enlace" data-ultimo hidden>Mi último video</button><button type="button" class="enlace" data-instalar hidden>Instalar la app</button><button type="button" class="enlace" data-ajustes>Ajustes</button></div>
+  </form>
+
+  <section id="panel" aria-label="Decora tu cohete">
+    <div class="pestanas" role="tablist"></div>
+    <div class="hojas"></div>
+    <div class="acciones">
+      <button id="sorpresa" class="suave" aria-label="Decorarlo al azar"><svg><use href="#i-dado"/></svg></button>
+      <button id="lanzar" class="fuerte">¡A la plataforma!</button>
+    </div>
+  </section>
+
+  <div id="rampa" aria-live="polite"><p id="pista"></p><button id="encender" class="visto-teclado">Encender: deja presionada la barra de espacio y gira con las flechas</button></div>
+  <div id="dedo" aria-hidden="true"></div>
+
+  <div id="cebado" hidden><p>Soltaste el dedo antes de tiempo.</p><button id="reintentar" class="fuerte">Reintentar</button><button id="cebado-editar" class="enlace">Editar mi cohete</button></div>
+
+  <div id="armando" role="status" hidden><p>Armando tu video <b id="por">0%</b></p><div class="barra"><i></i></div></div>
+
+  <section id="final" aria-label="Tu video" hidden>
+    <button class="redondo cerrar" id="cerrar-final" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
+    <h2 id="titulo-final"></h2>
+    <video id="video" playsinline controls loop hidden></video>
+    <p id="aviso" hidden></p>
+    <div class="botones">
+      <button id="compartir" class="fuerte"><svg><use href="#i-compartir"/></svg>Compartir video</button>
+      <button id="bajar" class="suave"><svg><use href="#i-bajar"/></svg>Descargar</button>
+      <button id="enlace" class="suave">Mandar la página</button>
+      <button id="otra" class="suave">Lanzar otra vez</button>
+      <button id="editar" class="suave">Editar mi cohete</button>
+      <button class="suave" data-instalar hidden>Instalar la app</button>
+    </div>
+  </section>
+
+  <dialog id="ajustes" class="inst" aria-labelledby="ajustes-t"><h2 id="ajustes-t">Ajustes</h2><p><b id="version"></b></p><p id="hay-nueva" class="inst-nota" role="status"></p><p class="inst-nota">Creado por Creativedition y Navi</p><p class="inst-nota">La voz de la cuenta está hecha por computadora.</p><div class="inst-acc"><button id="actualizar" class="fuerte" hidden>Actualizar</button><button id="ajustes-cerrar" class="suave">Cerrar</button></div></dialog>
+  <div id="recado" role="status"></div>
+</main>
+<noscript>Para lanzar el cohete hay que tener JavaScript encendido.</noscript>
+<script>window.INSTALAR = { nombre: "Tu cuenta regresiva", icono: "Cuenta regresiva" };</script>
+<script defer src="js/instalar.js?v=1"></script>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
