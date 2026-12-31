@@ -17,4 +17,4 @@ export const LIBRE = 8.2;      // en el "1" ya se va solo: se puede soltar el de
 export const ESTALLA = 9;
 export const NOMBRE = 9.7, RENGLON = 10.1, ANIO = 10.6; // van apareciendo las letras
 export const CIERRE = 13;      // tarjeta final del video
-export const DURA = 15.4;
+export const DURA = 17.6;      // la dirección y el crédito se quedan unos 4 segundos

@@ -2,7 +2,7 @@
 // Siempre pide lo más nuevo a internet; la copia guardada solo se usa sin conexión.
 // Las otras apps de este sitio comparten el mismo almacén: aquí solo se tocan las copias que empiezan con PREFIJO.
 const PREFIJO = "tu-cuenta-regresiva-";
-const CACHE = PREFIJO + "4"; // súbelo junto con los ?v= de index.html
+const CACHE = PREFIJO + "5"; // súbelo junto con los ?v= de index.html
 const BASICOS = ["./", "./manifest.webmanifest", "./icono-192.png", "./icono-512.png"];
 
 self.addEventListener("install", (e) => {

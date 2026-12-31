@@ -1,5 +1,5 @@
 // El cohetón: tubos de papel amarrados a su vara, con el año viejo pintado. Figuras, adornos y colores.
-import { TAU, azar, lienzo, claro, oscuro, mezclaColor, luz, alfa, limitar, mezclar } from "./base.js?v=4";
+import { TAU, azar, lienzo, claro, oscuro, mezclaColor, luz, alfa, limitar, mezclar } from "./base.js?v=5";
 
 export const TINTA = "#07060f";
 const ESC = 1.7, IZQ = 230, ARRIBA = 640, ABAJO = 860; // la punta queda cerca de y = -600 y la boca del cohete en y = 0
@@ -13,6 +13,15 @@ export const FIGURAS = [
   { id: "chiflador", n: "Chiflador", tubos: [{ x: 0, r: 64, y0: -430, y1: -10, p: 175 }] },
   { id: "gemelos", n: "Gemelos", tubos: [{ x: -96, r: 44, y0: -370, y1: -40, p: 90 }, { x: 96, r: 44, y0: -370, y1: -40, p: 90 }, { x: 0, r: 80, y0: -440, y1: -14, p: 150 }] },
   { id: "manojo", n: "Manojo", varas: [-104, -58, 66, 112], tubos: [{ x: -62, r: 50, y0: -560, y1: -150, mec: 130, k: "#6fae2c" }, { x: 62, r: 50, y0: -560, y1: -150, mec: 130, k: "#e8731c" }, { x: -112, r: 46, y0: -480, y1: -90, mec: 120, k: "#0e5a4e" }, { x: 112, r: 46, y0: -480, y1: -90, mec: 120, k: "#7b1fa2" }, { x: 0, r: 80, y0: -480, y1: -14, mec: 146 }] },
+  // "atras" y "cima": piezas que no son tubos (rueda, castillo, bola, paloma)
+  { id: "bomba", n: "Bomba", cima: "bola", punta: -590, tubos: [{ x: 0, r: 80, y0: -372, y1: -14, liso: true }] },
+  { id: "paloma", n: "Paloma", cima: "paloma", punta: -600, tubos: [{ x: 0, r: 82, y0: -390, y1: -14, liso: true }] },
+  { id: "girandula", n: "Girándula", atras: "rueda", punta: -520, tubos: [{ x: 0, r: 76, y0: -470, y1: -14, mec: 96 }] },
+  { id: "castillo", n: "Castillo", atras: "castillo", punta: -600, tubos: [{ x: 0, r: 78, y0: -440, y1: -14, mec: 84 }] },
+  { id: "doble", n: "Doble", tubos: [{ x: 0, r: 58, y0: -590, y1: -340, mec: 86, k: "#8f1d22" }, { x: 0, r: 98, y0: -372, y1: -14, liso: true }] },
+  { id: "bateria", n: "Batería", varas: [-150, 122], tubos: [{ x: -158, r: 40, y0: -330, y1: -40, mec: 70, k: "#123f8f" }, { x: 158, r: 40, y0: -330, y1: -40, mec: 70, k: "#c4202f" }, { x: -100, r: 44, y0: -420, y1: -30, mec: 80, k: "#e0a030" }, { x: 100, r: 44, y0: -420, y1: -30, mec: 80, k: "#0d8a4c" }, { x: 0, r: 78, y0: -520, y1: -14, mec: 104 }] },
+  { id: "barril", n: "Barril", tubos: [{ x: 0, r: 112, y0: -430, y1: -20, mecate: true, liso: true }] },
+  { id: "bengala", n: "Bengala", tubos: [{ x: 0, r: 54, y0: -590, y1: -10, mec: 110 }] },
 ];
 export const ADORNOS = [["liso", "Liso"], ["franjas", "Franjas"], ["rayo", "Rayo"], ["flamas", "Flamas"], ["estrellas", "Estrellas"], ["greca", "Greca"], ["picado", "Picado"], ["zigzag", "Zigzag"]];
 
@@ -65,6 +74,8 @@ function tubo(c, t, papel, punta, cinta, numero, frente, adorno, anio) {
   if (t.p) {
   const W = t.r * 1.2, yb = t.y0 + 4, yt = t.y0 - t.p, forma = () => { c.beginPath(); c.moveTo(t.x - W, yb); c.lineTo(t.x - 3, yt); c.lineTo(t.x + 3, yt); c.lineTo(t.x + W, yb); c.quadraticCurveTo(t.x, yb + W * 0.3, t.x - W, yb); c.closePath(); };
   c.save(); forma(); c.clip(); c.fillStyle = punta; c.fillRect(t.x - W, yt - 4, W * 2, t.p + 60); for (let i = 0; i < 60; i++) { const a = i / 60, q = tono((i + 0.5) / 60); c.fillStyle = rgba(q); c.beginPath(); { c.moveTo(t.x, yt); c.lineTo(t.x - W + a * W * 2, yb + W * 0.32); c.lineTo(t.x - W + (a + 1 / 60) * W * 2 + 0.6, yb + W * 0.32); } c.fill(); } c.restore(); c.strokeStyle = TINTA; c.lineWidth = 3.4; forma(); c.stroke();
+  } else if (t.liso) { // tapa de cartón
+    c.beginPath(); c.ellipse(t.x, t.y0, t.r, t.r * 0.2, 0, 0, TAU); c.fillStyle = oscuro(punta, 0.35); c.fill(); c.strokeStyle = TINTA; c.lineWidth = 3.4; c.stroke(); c.beginPath(); c.ellipse(t.x, t.y0, t.r * 0.78, t.r * 0.14, 0, 0, TAU); c.fillStyle = oscuro(punta, 0.62); c.fill();
   } else { // papel torcido que se asoma arriba
     const y = t.y0 + 6, W = t.r; for (let i = 0; i < 9; i++) { const a = -W * 0.86 + (i * W * 1.72) / 8, h = r.entre(16, 40); c.beginPath(); c.moveTo(t.x + a - W * 0.17, y); c.lineTo(t.x + a - W * 0.1 + r.entre(-6, 6), y - h); c.lineTo(t.x + a + W * 0.12 + r.entre(-6, 6), y - h * r.entre(0.55, 1)); c.lineTo(t.x + a + W * 0.18, y); c.closePath(); c.fillStyle = oscuro(punta, 0.12 + 0.62 * ((i + 1) / 9)); c.fill(); c.strokeStyle = TINTA; c.lineWidth = 2; c.stroke(); }
   }
@@ -75,12 +86,27 @@ function tubo(c, t, papel, punta, cinta, numero, frente, adorno, anio) {
     c.strokeStyle = "#0b0b13"; c.lineWidth = 5; for (const [a, b] of [[-0.7, 0.35], [0.2, -0.5]]) { c.beginPath(); c.moveTo(t.x + a * t.r, t.y0 + 4); c.quadraticCurveTo(t.x + ((a + b) / 2) * t.r + 14, t.y0 + t.mec * 0.5, t.x + b * t.r, t.y0 + t.mec); c.stroke(); } const gr = c.createLinearGradient(t.x - t.r, 0, t.x + t.r, 0); LUZ.forEach(([k, q]) => gr.addColorStop(k, rgba(q))); c.fillStyle = gr; c.beginPath(); c.moveTo(t.x - t.r - 4, t.y0 - 3); c.quadraticCurveTo(t.x, t.y0 - 3 + t.r * 0.32, t.x + t.r + 4, t.y0 - 3); c.lineTo(t.x + t.r + 4, t.y0 + t.mec - 5); c.quadraticCurveTo(t.x, t.y0 + t.mec - 5 + t.r * 0.32, t.x - t.r - 4, t.y0 + t.mec - 5); c.fill(); c.restore(); vueltas(t.y1 - 30, frente ? 3 : 2, t.mecate ? col : "#15151f", 6);
   } else if (t.mecate) { vueltas(t.y0 + 6, 5, "#a37a48", 7); vueltas(t.y1 - 58, 6, "#a37a48", 7); } else { vueltas(t.y0 + 8, frente ? 4 : 3, cinta); vueltas(t.y1 - 34, frente ? 5 : 3, cinta); }
 }
+// Piezas que no son tubos. Cada una se pinta de lado, con la misma luz de noche.
+function bulto(c, camino, col, x, r, y0, y1, dentro) { c.save(); c.beginPath(); camino(); c.clip(); c.fillStyle = col; c.fillRect(x - r - 4, y0 - 4, r * 2 + 8, y1 - y0 + 8); dentro?.(); sombraCilindro(c, x, r, y0 - 4, y1 + 4); const s = c.createLinearGradient(0, y0, 0, y1); s.addColorStop(0, "rgba(2,2,14,.4)"); s.addColorStop(0.5, "rgba(2,2,14,0)"); s.addColorStop(1, "rgba(255,132,48,.22)"); c.fillStyle = s; c.fillRect(x - r - 4, y0 - 4, r * 2 + 8, y1 - y0 + 8); c.restore(); c.strokeStyle = TINTA; c.lineWidth = 3.4; c.beginPath(); camino(); c.stroke(); }
+function tubito(c, x, y, g, r, l, col, hilo) { c.save(); c.translate(x, y); c.rotate(g); bulto(c, () => c.rect(-r, -l / 2, r * 2, l), col, 0, r, -l / 2, l / 2, () => { c.fillStyle = hilo; for (const k of [-0.36, -0.28, 0.3]) c.fillRect(-r, l * k, r * 2, 4.5); }); c.restore(); }
+function carrizo(c, l, w = 9) { for (const [col, q, d] of [[TINTA, w + 4, 0], ["#8a6a3c", w, 0], ["#4c3820", w * 0.4, w * 0.24], ["#d9b878", w * 0.18, -w * 0.24]]) { c.strokeStyle = col; c.lineWidth = q; c.beginPath(); for (const [a, b, x, y] of l) { c.moveTo(a + d, b + d); c.lineTo(x + d, y + d); } c.stroke(); } }
+const PIEZAS = {
+  bola(c, { papel, cinta, punta }) { const y = -462, R = 118, vuelta = (rx, g) => { for (const [d, w, k] of [[2, 11, "#050308"], [0, 7.5, cinta], [-1.6, 2, claro(cinta, 0.45)]]) { c.strokeStyle = k; c.lineWidth = w; c.save(); c.translate(0, y + d); c.rotate(g); c.beginPath(); c.ellipse(0, 0, rx, R + 2, 0, 0, TAU); c.stroke(); c.restore(); } };
+    bulto(c, () => c.arc(0, y, R, 0, TAU), oscuro(papel, 0.12), 0, R, y - R, y + R, () => { const r = azar(31); for (let i = 0; i < 130; i++) { c.strokeStyle = r() < 0.6 ? "rgba(0,0,0,.16)" : "rgba(255,240,215,.1)"; c.lineWidth = r.entre(0.5, 2); const a = r() * TAU, q = r() * R; c.beginPath(); c.moveTo(Math.cos(a) * q, y + Math.sin(a) * q); c.lineTo(Math.cos(a) * q + r.entre(-26, 26), y + Math.sin(a) * q + r.entre(-26, 26)); c.stroke(); } for (const [rx, g] of [[40, 0], [88, 0], [40, Math.PI / 2], [88, Math.PI / 2], [6, 0.78], [6, -0.78]]) vuelta(rx, g); const s = c.createRadialGradient(-30, y - 40, 20, 0, y, R); s.addColorStop(0, "rgba(255,246,226,.2)"); s.addColorStop(0.6, "rgba(4,2,18,0)"); s.addColorStop(1, "rgba(4,2,18,.6)"); c.fillStyle = s; c.fillRect(-R, y - R, R * 2, R * 2); });
+    tubito(c, 0, y - R - 2, 0, 13, 34, oscuro(punta, 0.3), cinta); },
+  paloma(c, { papel, cinta, punta }) { const a = [-142, -384], b = [142, -384], p = [6, -606], tri = () => { c.moveTo(...a); c.quadraticCurveTo(0, -352, ...b); c.lineTo(p[0] + 9, p[1]); c.lineTo(p[0] - 9, p[1]); c.closePath(); };
+    bulto(c, tri, mezclaColor(papel, "#c9b58c", 0.35), 0, 142, -606, -366, () => { const r = azar(17); c.fillStyle = "rgba(10,8,16,.32)"; for (let y = -590; y < -370; y += 11) for (let x = -140; x < 140; x += r.entre(14, 34)) c.fillRect(x, y + x * 0.1, r.entre(6, 20), 3); c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.moveTo(6, -606); c.lineTo(-54, -366); c.lineTo(142, -384); c.fill(); c.fillStyle = "rgba(255,240,210,.16)"; c.beginPath(); c.moveTo(6, -606); c.lineTo(-54, -366); c.lineTo(-84, -372); c.fill(); for (const [d, w, k] of [[2, 12, "#050308"], [0, 8, cinta], [-2, 2, claro(cinta, 0.45)]]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.moveTo(-96, -470 + d); c.lineTo(110, -440 + d); c.moveTo(-60, -520 + d); c.lineTo(126, -404 + d); c.moveTo(-130, -406 + d); c.lineTo(64, -506 + d); c.stroke(); } });
+    tubito(c, 0, -376, Math.PI / 2, 12, 176, oscuro(punta, 0.35), cinta); },
+  rueda(c, { papel, cinta, numero }) { const y = -300, R = 178; for (const [col, w, d] of [[TINTA, 17, 0], ["#8a6a3c", 12, 0], ["#4c3820", 4, 3], ["#e2c48a", 1.8, -3]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(0, y, R + d, 0, TAU); c.stroke(); } const l = []; for (let i = 0; i < 10; i++) { const a = (i * TAU) / 10 + 0.16; l.push([0, y, Math.cos(a) * R, y + Math.sin(a) * R]); } carrizo(c, l, 7); for (let i = 0; i < 10; i++) { const a = (i * TAU) / 10 + 0.16; tubito(c, Math.cos(a) * (R + 4), y + Math.sin(a) * (R + 4), a + 0.32, 17, 84, [cinta, papel, oscuro(numero, 0.2)][i % 3], "#0c0c14"); } },
+  castillo(c, { papel, cinta, numero }) { const l = [], X = (y) => 86 + ((y + 600) / 560) * 92; for (let i = 0; i < 5; i++) { const y = -590 + i * 134, y2 = y + 134; l.push([-X(y), y, X(y), y]); if (i < 4) l.push([-X(y), y, -X(y2), y2], [X(y), y, X(y2), y2], [-X(y), y, X(y2), y2], [X(y), y, -X(y2), y2]); } carrizo(c, l, 9); for (let i = 0; i < 5; i++) { const y = -590 + i * 134; for (const s of [-1, 1]) tubito(c, s * (X(y) + 14), y, s * 0.42, 15, 88, [cinta, oscuro(numero, 0.15), papel][(i + (s > 0 ? 1 : 0)) % 3], "#0c0c14"); } for (const s of [-1, 0, 1]) tubito(c, s * 46, -606, s * 0.3, 13, 62, s ? cinta : papel, "#0c0c14"); },
+};
 // Dibuja el cohete en cualquier lienzo, con la boca en (0, 0). Sirve igual para la copia guardada y para el acercamiento.
 export function trazarCohete(c, d, anio) {
   const f = FIGURAS.find((x) => x.id === d.figura) || FIGURAS[0], [papel, punta, cinta, numero, palo] = d.colores, F = f.tubos[f.tubos.length - 1]; c.save(); c.lineJoin = "round"; c.lineCap = "butt";
   const vara = (x, y0, y1, w = 19) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, oscuro(palo, 0.75)); g.addColorStop(0.28, claro(palo, 0.22)); g.addColorStop(0.5, palo); g.addColorStop(0.82, oscuro(palo, 0.72)); g.addColorStop(1, mezclaColor(palo, "#ff9a4a", 0.55)); c.fillStyle = g; c.beginPath(); c.moveTo(x, y0); c.lineTo(x + w, y0); c.lineTo(x + w - 3, y1); c.lineTo(x + 3, y1); c.closePath(); c.fill(); c.strokeStyle = TINTA; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = alfa(oscuro(palo, 0.7), 0.6); c.lineWidth = 1.2; c.beginPath(); for (let y = y0 + 80, i = 0; y < y1; y += 96, i++) { c.moveTo(x + 3, y); c.quadraticCurveTo(x + 5 + (i % 3) * 4, y + 16, x + w - 4, y + 4); } c.stroke(); };
   (f.varas || []).forEach((x, i) => vara(x, -200, 700 + (i % 3) * 34, 15)); vara(F.r * 0.42, -60, 830);
-  f.tubos.forEach((t, i) => { const fr = i === f.tubos.length - 1; tubo(c, t, fr ? papel : t.k || (i % 2 ? oscuro(cinta, 0.18) : oscuro(papel, 0.25)), punta, fr || t.k ? cinta : papel, numero, fr, d.adorno, anio); });
+  const tintes = { papel, punta, cinta, numero }; if (f.atras) PIEZAS[f.atras](c, tintes);
+  f.tubos.forEach((t, i) => { const fr = i === f.tubos.length - 1; tubo(c, t, fr ? papel : t.k || (i % 2 ? oscuro(cinta, 0.18) : oscuro(papel, 0.25)), punta, fr || t.k ? cinta : papel, numero, fr, d.adorno, anio); }); if (f.cima) PIEZAS[f.cima](c, tintes);
   c.fillStyle = "#16110f"; c.beginPath(); c.ellipse(0, F.y1 + F.r * 0.16, F.r * 0.36, F.r * 0.11, 0, 0, TAU); c.fill(); c.strokeStyle = "#5b4a3c"; c.lineWidth = 3; c.stroke(); // la boca, de barro
   c.restore();
 }
@@ -90,7 +116,7 @@ export const ponerCohete = (c, L) => c.drawImage(L, -IZQ, -ARRIBA, IZQ * 2, ARRI
 export const CERCA = [110, 580, 40];
 export function dibujarCerca(d, anio) { const [x, a, b] = CERCA, e = 3.6, L = lienzo(x * 2 * e, (a + b) * e), c = L.getContext("2d"); c.scale(e, e); c.translate(x, a); trazarCohete(c, d, anio); return L; }
 export const ponerCerca = (c, L) => { const [x, a, b] = CERCA; c.drawImage(L, -x, -a, x * 2, a + b); };
-export const medidas = (d) => { const f = FIGURAS.find((x) => x.id === d.figura) || FIGURAS[0], t = f.tubos[f.tubos.length - 1], z0 = t.y0 + (t.mec || 26), libre = t.y1 - 40 - z0; return { r: t.r, boca: t.r * 0.42, centro: z0 + libre / 2 + 6, largo: Math.min(t.r * 1.8, libre * 0.5) * 1.95, vara: t.r * 0.42 + 9, punta: Math.min(...f.tubos.map((q) => q.y0 - (q.p || 30))) }; };
+export const medidas = (d) => { const f = FIGURAS.find((x) => x.id === d.figura) || FIGURAS[0], t = f.tubos[f.tubos.length - 1], z0 = t.y0 + (t.mec || 26), libre = t.y1 - 40 - z0; return { r: t.r, boca: t.r * 0.42, centro: z0 + libre / 2 + 6, largo: Math.min(t.r * 1.8, libre * 0.5) * 1.95, vara: t.r * 0.42 + 9, punta: f.punta ?? Math.min(...f.tubos.map((q) => q.y0 - (q.p || 30))) }; };
 
 // Lenguas de fuego con picos.
 export function lenguas(c, x, y, ancho, largo, cuadro, s, picos = 6, cierra = 1) {

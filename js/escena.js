@@ -1,11 +1,11 @@
 // Todo lo que se ve: calle, vuelo por tomas, estallido, letras y tarjeta final.
 // Se dibuja a partir del segundo "t", así el video repite el lanzamiento tal cual, con las vueltas que dio cada quien.
-import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa } from "./base.js?v=4";
-import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=4";
-import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas } from "./cohete.js?v=4";
-import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=4";
-import { FUEGOS } from "./fuegos.js?v=4";
-import { mensaje, renglon, poner } from "./letras.js?v=4";
+import { TAU, limitar, mezclar, suave, rebote, azar, lienzo, claro, oscuro, mezclaColor, alfa } from "./base.js?v=5";
+import { DESPEGA, CUENTA, PULSO, ESTALLA, LIBRE, NOMBRE, RENGLON, ANIO, CIERRE, CREDITO, NUEVO, VIEJO } from "./config.js?v=5";
+import { TINTA, dibujarCohete, ponerCohete, dibujarCerca, ponerCerca, medidas, chorro, aura, lenguas } from "./cohete.js?v=5";
+import { hacerHumo, hacerNube, hacerCiudad, hacerCalle, hacerAzotea, hacerTubo, TUBO, CALLE, CIUDAD, AZOTEA, PISO } from "./mexico.js?v=5";
+import { FUEGOS } from "./fuegos.js?v=5";
+import { mensaje, renglon, poner } from "./letras.js?v=5";
 
 export const ANCHO = 720;
 export const PASO = 1 / 60;
@@ -189,8 +189,8 @@ export class Vuelo {
   armarFinal() { const L = this.d.letra; return (this.final ||= { a: renglon("Así recibió", L, 92, 600), n: renglon(this.nombre || " ", L, 150, 676), b: renglon(`su ${NUEVO}`, L, 128, 600) }); }
   tarjeta(c, u) { // "Así recibió … su 2027", dirección y crédito
     const H = this.H, { a, n, b } = this.armarFinal(), k = suave(u / 0.4), cy = H * 0.36; c.fillStyle = `rgba(3,3,12,${0.42 * k})`; c.fillRect(0, 0, 720, H); const y = [cy, cy + 136, cy + 268]; [a, n, b].forEach((s, i) => poner(c, s, 360, y[i], rebote((u - 0.1 - i * 0.12) / 0.35), 0, suave((u - 0.1 - i * 0.12) / 0.15)));
-    const v = suave((u - 0.6) / 0.35); if (v <= 0) return; c.save(); c.globalAlpha = v; c.translate(360, H * 0.76 + (1 - v) * 40); c.fillStyle = "rgba(4,5,16,.86)"; c.fillRect(-326, -62, 652, 124); c.fillStyle = this.d.fuego[1]; c.fillRect(-326, -62, 652, 2.5); c.fillRect(-326, 59.5, 652, 2.5); c.textAlign = "center"; const ajustar = (t, p, q, m) => { do c.font = `${p} ${q}px "Saira Condensed"`; while (c.measureText(t).width > m && --q > 12); };
-    c.fillStyle = "#ffffff"; const uno = this.dir ? `Lanza el tuyo: ${this.dir}` : "Lanza el tuyo"; ajustar(uno, 700, 40, 610); c.fillText(uno, 0, -8); c.fillStyle = "#d8c9a4"; ajustar(CREDITO, 500, 32, 600); c.fillText(CREDITO, 0, 38); c.restore();
+    const v = suave((u - 0.4) / 0.3); if (v <= 0) return; c.save(); c.globalAlpha = v; c.translate(360, H * 0.76 + (1 - v) * 40); c.fillStyle = "rgba(4,5,16,.86)"; c.fillRect(-342, -84, 684, 168); c.fillStyle = this.d.fuego[1]; c.fillRect(-342, -84, 684, 3); c.fillRect(-342, 81, 684, 3); c.textAlign = "center"; const ajustar = (t, p, q, m) => { do c.font = `${p} ${q}px "Saira Condensed"`; while (c.measureText(t).width > m && --q > 12); };
+    c.fillStyle = this.d.fuego[1]; ajustar(this.dir ? "Lanza el tuyo en" : "Lanza el tuyo", 700, 36, 610); c.fillText(this.dir ? "Lanza el tuyo en" : "Lanza el tuyo", 0, -40); c.fillStyle = "#ffffff"; if (this.dir) { ajustar(this.dir, 700, 46, 656); c.fillText(this.dir, 0, 8); } c.fillStyle = "#d8c9a4"; ajustar(CREDITO, 500, 34, 620); c.fillText(CREDITO, 0, 58); c.restore();
   }
   pintar(c, t) { if (t < FIN_VUELO) this.volar(c, t); else this.fiesta(c, t); }
 
